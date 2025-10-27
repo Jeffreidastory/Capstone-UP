@@ -2,12 +2,22 @@
 session_start();
 include "../connect.php";
 
+// Function to display new products table
+function getNewProducts($conn) {
+    $sql = "SELECT * FROM new_products ORDER BY id DESC";
+    $result = mysqli_query($conn, $sql);
+    return $result;
+}
+
 // Process Add Product Form
 if(isset($_POST['add_product'])) {
     $product_name = mysqli_real_escape_string($conn, $_POST['product_name']);
     $markup_value = mysqli_real_escape_string($conn, $_POST['markup_value']);
     $category_id = mysqli_real_escape_string($conn, $_POST['category']);
     $unit_measurement = mysqli_real_escape_string($conn, $_POST['unit_measurement']);
+    
+    // Set initial stock to 0
+    $initial_stock = 0;
 
     // Get category name
     $category_query = "SELECT category_name FROM product_categories WHERE id = ?";
@@ -524,78 +534,604 @@ if ($_SESSION['role_id'] == 1) {
     <link rel="stylesheet" href="css/image-upload.css">
     <link rel="stylesheet" href="css/adm-style.css">
     <link rel="stylesheet" href="css/admin-enhanced.css">
-    <link rel="stylesheet" href="css/restock.css">
-    <script src="js/notifications.js"></script>
-    <script src="js/products-menu.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const restockForm = document.getElementById('restockForm');
-            console.log('Looking for restock form...');
-            
-            // Debug form fields
-            const formFields = {
-                product: document.getElementById('product_id'),
-                quantity: document.getElementById('quantity'),
-                unitCost: document.getElementById('unitCost'),
-                expirationDate: document.getElementById('expirationDate')
-            };
-            
-            console.log('Form fields found:', formFields);
-            
-            if (restockForm) {
-                console.log('Restock form found');
-                restockForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    console.log('Form submitted');
-                    
-                    const formData = new FormData(restockForm);
-                    
-                    // Debug log
-                    for (let [key, value] of formData.entries()) {
-                        console.log(key + ': ' + value);
-                    }
-                    
-                    // Log form data before sending
-                    for (let pair of formData.entries()) {
-                        console.log(pair[0] + ': ' + pair[1]);
-                    }
+    <link rel="stylesheet" href="css/movement-dropdown.css">
+    <link rel="stylesheet" href="css/category-modal.css">
+    <link rel="stylesheet" href="css/movement-stats.css">
+    <style>
+        .table-responsive {
+            margin-top: 50px !important;
+        }
 
-                    fetch('process_restock.php', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(response => {
-                        if (!response.ok) {
-                            return response.text().then(text => {
-                                throw new Error('Server response: ' + text);
-                            });
-                        }
-                        return response.json();
-                    })
-                    .then(response => {
-                        console.log('Got response');
-                        return response.json();
-                    })
-                    .then(data => {
-                        console.log('Response data:', data);
-                        if (data.success) {
-                            alert('Stock recorded successfully!');
-                            restockForm.reset();
-                            location.reload();
+        /* Search Styles */
+        .search-container {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #CBD5E0;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 250px;
+            transition: all 0.3s ease;
+            background: #ffffff;
+            color: #2D3748;
+        }
+
+        .search-input::placeholder {
+            color: #A0AEC0;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #FF7F50;
+            box-shadow: 0 0 0 2px rgba(255, 127, 80, 0.2);
+        }
+
+        [data-theme="dark"] .search-input {
+            background: #2a2d3a;
+            border-color: #454b60;
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .search-input::placeholder {
+            color: #718096;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #ffffff;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: #F7FAFC;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .table-header h3 {
+            color: #2D3748;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .products-table th {
+            background: #F7FAFC;
+            color: #4A5568;
+            font-weight: 600;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 2px solid #E2E8F0;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        .products-table td {
+            padding: 12px 16px;
+            color: #2D3748;
+            border-bottom: 1px solid #E2E8F0;
+            background: #ffffff;
+        }
+
+        .products-table tbody tr:hover td {
+            background: #F7FAFC;
+        }
+
+        .products-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Dark mode overrides */
+        [data-theme="dark"] .table-header {
+            background: #2a2d3a;
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="dark"] .table-header h3 {
+            color: #ffffff;
+        }
+
+        [data-theme="dark"] .products-table {
+            background: #1a1c23;
+            border-color: #2d3748;
+        }
+
+        [data-theme="dark"] .products-table th {
+            background: #2d3748;
+            color: #e2e8f0;
+            border-bottom-color: #4a5568;
+        }
+
+        [data-theme="dark"] .products-table td {
+            background: #1a1c23;
+            color: #e2e8f0;
+            border-bottom-color: #2d3748;
+        }
+
+        [data-theme="dark"] .products-table tbody tr:hover td {
+            background: #2d3748;
+        }
+    </style>
+    <script src="js/notifications.js"></script>
+    <script>
+        // Enhanced search functionality for newly added products
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('productSearch');
+            
+            if (searchInput) {
+                const searchProducts = () => {
+                    const searchTerm = searchInput.value.toLowerCase().trim();
+                    const tableBody = document.querySelector('.products-table tbody');
+                    const rows = tableBody.getElementsByTagName('tr');
+                    let hasVisibleRows = false;
+                    
+                    for (let row of rows) {
+                        if (row.cells.length <= 1) continue; // Skip if it's a "No products found" row
+                        
+                        const productName = row.cells[1].textContent.toLowerCase(); // Product Name column
+                        const categoryName = row.cells[4].textContent.toLowerCase(); // Category Name column
+                        const id = row.cells[0].textContent.toLowerCase(); // ID column
+                        const markupValue = row.cells[2].textContent.toLowerCase(); // Markup Value column
+                        const unitMeasurement = row.cells[5].textContent.toLowerCase(); // Unit Measurement column
+                        
+                        const matchesSearch = productName.includes(searchTerm) || 
+                                           categoryName.includes(searchTerm) ||
+                                           id.includes(searchTerm) ||
+                                           markupValue.includes(searchTerm) ||
+                                           unitMeasurement.includes(searchTerm);
+                        
+                        row.style.display = matchesSearch ? '' : 'none';
+                        if (matchesSearch) hasVisibleRows = true;
+                    }
+                    
+                    // Show "No results found" if no matches
+                    const existingNoResults = tableBody.querySelector('.no-results-row');
+                    if (!hasVisibleRows) {
+                        if (!existingNoResults) {
+                            const noResultsRow = document.createElement('tr');
+                            noResultsRow.className = 'no-results-row';
+                            noResultsRow.innerHTML = '<td colspan="8" style="text-align: center;">No matching products found</td>';
+                            tableBody.appendChild(noResultsRow);
                         } else {
-                            alert(data.message || 'Error recording stock');
+                            existingNoResults.style.display = '';
                         }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('An error occurred while processing the request');
-                    });
-                });
-            } else {
-                console.error('Restock form not found!');
+                    } else if (existingNoResults) {
+                        existingNoResults.style.display = 'none';
+                    }
+                };
+
+                // Add event listeners for real-time search
+                searchInput.addEventListener('input', searchProducts);
+                searchInput.addEventListener('keyup', searchProducts);
+                
+                // Clear search when clicking the clear button (x) in the search input
+                searchInput.addEventListener('search', searchProducts);
             }
         });
+
+        // Filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const productFilter = document.getElementById('productFilter');
+            if (productFilter) {
+                productFilter.addEventListener('change', function() {
+                    const selectedProduct = this.value;
+                    const rows = document.querySelectorAll('.restock-table tbody tr');
+                    
+                    rows.forEach(row => {
+                        const productCell = row.querySelector('td:nth-child(2)');
+                        if (!productCell) return; // Skip if no product cell (like in "no records" row)
+                        
+                        if (!selectedProduct || productCell.textContent.trim() === selectedProduct) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        });
+
+        function updateRestockTable(newRecord) {
+            const table = document.querySelector('.restock-table tbody');
+            if (!table) return;
+
+            // Remove "No records" message if it exists
+            if (table.innerHTML.includes('No restocking records found')) {
+                table.innerHTML = '';
+            }
+
+            // Create new row
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${newRecord.date}</td>
+                <td>${newRecord.product_name}</td>
+                <td>${newRecord.restock_quantity}</td>
+                <td>₱${parseFloat(newRecord.cost_per_unit).toFixed(2)}</td>
+                <td>₱${parseFloat(newRecord.final_price).toFixed(2)}</td>
+                <td>${newRecord.expiration_date}</td>
+            `;
+
+            // Insert at the top of the table
+            table.insertBefore(row, table.firstChild);
+        }
+
+        async // Function to update stock with FIFO method
+function updateStockFIFO(productId, quantity, conn) {
+    // Get restocking records ordered by expiration date (oldest first)
+    $stmt = $conn->prepare("
+        SELECT id, product_id, restock_quantity, current_stock, expiration_date 
+        FROM restocking 
+        WHERE product_id = ? AND restock_quantity > 0 
+        ORDER BY expiration_date ASC"
+    );
+    $stmt->bind_param("i", $productId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    $remainingQuantity = $quantity;
+    $updates = [];
+    
+    while($row = $result->fetch_assoc() && $remainingQuantity > 0) {
+        $availableQuantity = $row['restock_quantity'];
+        $deductQuantity = min($availableQuantity, $remainingQuantity);
+        
+        // Update restocking record
+        $newQuantity = $availableQuantity - $deductQuantity;
+        $updates[] = [
+            'id' => $row['id'],
+            'quantity' => $newQuantity
+        ];
+        
+        $remainingQuantity -= $deductQuantity;
+    }
+    
+    // Apply updates
+    foreach($updates as $update) {
+        $stmt = $conn->prepare("
+            UPDATE restocking 
+            SET restock_quantity = ? 
+            WHERE id = ?"
+        );
+        $stmt->bind_param("ii", $update['quantity'], $update['id']);
+        $stmt->execute();
+    }
+    
+    // Update total stock in products table
+    $stmt = $conn->prepare("
+        UPDATE products 
+        SET stock = stock - ? 
+        WHERE id = ?"
+    );
+    $stmt->bind_param("ii", $quantity, $productId);
+    $stmt->execute();
+    
+    // Record in stock history
+    $stmt = $conn->prepare("
+        INSERT INTO stock_history (product_id, type, quantity, date) 
+        VALUES (?, 'deduct', ?, NOW())"
+    );
+    $stmt->bind_param("ii", $productId, $quantity);
+    $stmt->execute();
+}
+
+function submitRestock(event) {
+            event.preventDefault();
+            
+            try {
+                const form = event.target;
+                const formData = new FormData();
+                
+                // Get form values
+                const product = document.getElementById('product');
+                const quantity = document.getElementById('quantity');
+                const unitCost = document.getElementById('unitCost');
+                const expirationDate = document.getElementById('expirationDate');
+                
+                // Validate input
+                if (!product.value || !quantity.value || !unitCost.value || !expirationDate.value) {
+                    throw new Error('Please fill in all fields');
+                }
+                if (parseFloat(quantity.value) <= 0) {
+                    throw new Error('Quantity must be greater than 0');
+                }
+                if (parseFloat(unitCost.value) <= 0) {
+                    throw new Error('Unit cost must be greater than 0');
+                }
+                const selectedDate = new Date(expirationDate.value);
+                if (selectedDate <= new Date()) {
+                    throw new Error('Expiration date must be in the future');
+                }
+                
+                formData.append('product_id', product.value);
+                formData.append('restock_quantity', quantity.value);
+                formData.append('cost_per_unit', unitCost.value);
+                formData.append('expiration_date', expirationDate.value);
+                formData.append('action', 'restock_product');
+                
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+            
+                if (data.success) {
+                    // Create record for the table with data from server
+                    const newRecord = {
+                        date: new Date().toLocaleString(),
+                        product_name: data.product_name,
+                        restock_quantity: data.restock_quantity,
+                        cost_per_unit: unitCost.value,
+                        final_price: data.final_price,
+                        expiration_date: new Date(expirationDate.value).toLocaleDateString()
+                    };
+
+                    // Update the table with the new record
+                    updateRestockTable(newRecord);
+
+                    // Show success notification
+                    const successMsg = document.createElement('div');
+                    successMsg.className = 'notification-toast success';
+                    successMsg.innerHTML = `
+                        <div class="notification-content">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <div class="notification-title">Success</div>
+                                <div class="notification-message">${data.message}</div>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(successMsg);
+
+                    // Animate notification in
+                    setTimeout(() => successMsg.classList.add('show'), 100);
+                    
+                    // Remove notification after delay
+                    setTimeout(() => {
+                        successMsg.classList.remove('show');
+                        setTimeout(() => successMsg.remove(), 300);
+                    }, 3000);
+
+                    // Reset form with smooth animation
+                    form.classList.add('form-reset');
+                    setTimeout(() => {
+                        form.reset();
+                        form.classList.remove('form-reset');
+                    }, 300);
+                } else {
+                    throw new Error(data.message || 'Failed to record restock');
+                }
+                
+                return false;
+            } catch (error) {
+                console.error('Error submitting form:', error);
+                
+                // Show error notification
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'notification-toast error';
+                errorMsg.innerHTML = `
+                    <div class="notification-content">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <div>
+                            <div class="notification-title">Error</div>
+                            <div class="notification-message">${error.message}</div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(errorMsg);
+
+                // Animate notification in
+                setTimeout(() => errorMsg.classList.add('show'), 100);
+                
+                // Remove notification after delay
+                setTimeout(() => {
+                    errorMsg.classList.remove('show');
+                    setTimeout(() => errorMsg.remove(), 300);
+                }, 3000);
+                
+                return false;
+            }
+        }
     </script>
+    <style>
+        /* Notification Toast Styles */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: -300px; /* Start off-screen */
+            width: 280px;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        [data-theme="dark"] .notification-toast {
+            background: #2a2d3a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .notification-toast.show {
+            transform: translateX(-320px);
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification-content i {
+            font-size: 20px;
+        }
+
+        .notification-toast.success i {
+            color: #4CAF50;
+        }
+
+        .notification-toast.error i {
+            color: #f44336;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #1a1a1a;
+        }
+
+        [data-theme="dark"] .notification-title {
+            color: #ffffff;
+        }
+
+        .notification-message {
+            font-size: 0.9em;
+            color: #666666;
+        }
+
+        [data-theme="dark"] .notification-message {
+            color: #b0b0b0;
+        }
+
+        /* Form Reset Animation */
+        .form-reset {
+            opacity: 0.5;
+            transform: scale(0.98);
+            transition: all 0.3s ease;
+        }
+
+        /* Base Styles */
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Critical Layout Fixes */
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 20px;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+        }
+
+        /* Dashboard and Inventory Width Fixes */
+        #dashboard-section,
+        .inventory-section,
+        .stats-container,
+        .charts-container,
+        .table-responsive,
+        .product-inventory {
+            width: 100% !important;
+            max-width: none !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        /* Stats Cards Grid */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            padding: 0;
+        }
+
+        /* Charts Container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 0;
+        }
+
+        /* Inventory Table */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        .main-content > .header-content,
+        .main-content > h2 {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-primary);
+            margin: 0;
+            padding: 1.5rem 2rem;
+            width: 100%;
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(255, 127, 80, 0.1);
+        }
+
+        /* Product Inventory Search and Filters */
+        .search-container,
+        .filter-container {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        /* Product Table */
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #landing-settings-section,
+        #user-roles-section,
+        #user-accounts-section,
+        #orders-section,
+        .section-container {
+            margin-top: 2rem !important;
+            padding: 2rem !important;
+            width: 100% !important;
+            max-width: 1600px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            box-sizing: border-box !important;
+            position: relative !important;
+        }
+
+        .section-wrapper {
+            padding: 2rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        [data-theme="dark"] .main-content > .header-content,
+        [data-theme="dark"] .main-content > h2 {
+            background: #1a1c23;
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+    <script src="js/products-menu.js"></script>
     <link rel="stylesheet" href="css/enhanced-notifications.css">
     <script>
         // Image Preview
@@ -654,6 +1190,7 @@ if ($_SESSION['role_id'] == 1) {
         }
     </script>
     <link rel="stylesheet" href="css/edit-form.css">
+    <link rel="stylesheet" href="css/restock.css">
     <link rel="stylesheet" href="css/sidebar-enhanced.css">
     <link rel="stylesheet" href="css/user-roles.css">
     <link rel="stylesheet" href="css/products-menu.css">
@@ -661,11 +1198,153 @@ if ($_SESSION['role_id'] == 1) {
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Menu Creation Container Styles */
-        .menu-creation-container {
-            padding: 1.5rem;
+        /* Layout Structure */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .admin-sidebar {
+            position: fixed;
+            width: 240px;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            background: #1a1c23;
+        }
+
+        /* Section and Container Fixes */
+        #landing-settings-section,
+        #user-roles-section,
+        #user-accounts-section,
+        #orders-section,
+        .section-container {
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            overflow: visible;
+            box-sizing: border-box;
+        }
+
+        /* Main Content Wrapper Fix */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            padding: 2rem;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Section and Container Styles */
+        .menu-creation-container,
+        .section-container {
+            position: relative;
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        [data-theme="dark"] .menu-creation-container,
+        [data-theme="dark"] .section-container {
+            background: #2a2d3a;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Section Layout */
+        #landing-settings-section,
+        #user-roles-section,
+        #user-accounts-section,
+        #orders-section,
+        #products-section {
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        /* Content Layout */
+        .content-wrapper {
             width: 100%;
             max-width: 100%;
+            margin: 0 auto;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        /* Table Container */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] .table-responsive {
+            background: #32364a;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] .section-header {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Form Layout Styles */
+        .form-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .form-section {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        [data-theme="dark"] .form-section {
+            background: #2a2d3a;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media screen and (max-width: 1024px) {
+            .form-row {
+                flex-direction: column;
+            }
         }
 
         .add-product-layout {
@@ -1043,6 +1722,14 @@ if ($_SESSION['role_id'] == 1) {
         }
 
         /* User Accounts Table Styles */
+        .table-responsive {
+            overflow-x: auto;
+            max-width: 100%;
+            margin: 1rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
         .user-accounts-table {
             width: 100%;
             border-collapse: collapse;
@@ -1051,6 +1738,7 @@ if ($_SESSION['role_id'] == 1) {
             border: 1px solid #e5e7eb;
             border-radius: 8px;
             overflow: hidden;
+            min-width: 800px; /* Ensures table doesn't get too squished */
         }
         
         .user-accounts-table th {
@@ -1060,6 +1748,7 @@ if ($_SESSION['role_id'] == 1) {
             padding: 12px;
             text-align: left;
             border-bottom: 2px solid #e5e7eb;
+            white-space: nowrap;
         }
         
         .user-accounts-table td {
@@ -1070,6 +1759,13 @@ if ($_SESSION['role_id'] == 1) {
         
         .user-accounts-table tr:hover {
             background-color: #f9fafb;
+        }
+
+        /* Wrapper to prevent horizontal overflow */
+        .content-wrapper {
+            max-width: 100%;
+            overflow-x: hidden;
+            padding: 0 1rem;
         }
         
         [data-theme="dark"] .user-accounts-table {
@@ -1316,22 +2012,39 @@ if ($_SESSION['role_id'] == 1) {
             vertical-align: middle;
         }
         
-        .expiry-warning {
-            color: #e53e3e;
-            font-weight: 500;
-        }
-        
-        [data-theme="dark"] .expiry-warning {
-            color: #fc8181;
-        }
-        
-        .inventory-table td:nth-child(5), /* UOM column */
-        .inventory-table td:nth-child(6) { /* Expiration date column */
+        .inventory-table td:nth-child(5) { /* UOM column */
             font-size: 0.9rem;
         }
 
         .inventory-table tbody tr:hover {
             background-color: #f7fafc;
+        }
+
+        /* Filter Styles */
+        .filter-container {
+            margin: 1rem 0;
+        }
+
+        .filter-select {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            min-width: 200px;
+            background-color: #ffffff;
+            color: #2d3748;
+            font-size: 0.9rem;
+        }
+
+        [data-theme="dark"] .filter-select {
+            background-color: #2a2d3a;
+            border-color: #4a5568;
+            color: #e2e8f0;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #FF7F50;
+            box-shadow: 0 0 0 2px rgba(255, 127, 80, 0.2);
         }
 
         .inventory-table img {
@@ -1368,15 +2081,7 @@ if ($_SESSION['role_id'] == 1) {
             color: #c53030;
         }
 
-        .expiry-date {
-            color: #718096;
-            font-size: 0.9rem;
-        }
 
-        .expiry-warning {
-            color: #c53030;
-            font-weight: 500;
-        }
 
         .uom-badge {
             background: #e2e8f0;
@@ -1485,6 +2190,21 @@ if ($_SESSION['role_id'] == 1) {
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 30px;
             padding: 20px;
+            max-width: 100%;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        @media screen and (max-width: 1200px) {
+            .roles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .feature-check {
@@ -1496,21 +2216,192 @@ if ($_SESSION['role_id'] == 1) {
             color: #34D399;
         }
 
-        /* Global Styles */
+        /* Reset and Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             background-color: #f8f9fa;
             color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
         }
 
         [data-theme="dark"] body {
             background-color: var(--bg-primary);
             color: var(--text-primary);
         }
+
+        /* Layout Structure */
+        .admin-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #1a1c23;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            padding: 2rem;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+            background: #f8f9fa;
+            position: relative;
+        }
+
+        [data-theme="dark"] .main-content {
+            background: var(--bg-primary);
+        }
+
+        /* Section Container */
+        .section-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1rem;
+            width: 100%;
+        }
+
+        /* Content Grid Layout */
+        .content-grid {
+            display: grid;
+            gap: 2rem;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* Main Content Container Styles */
+        .main-content {
+            position: relative;
+            padding: 2rem;
+            margin-left: 240px; /* Sidebar width */
+            width: calc(100% - 240px);
+            box-sizing: border-box;
+            min-height: 100vh;
+        }
+
+        /* Header Spacing Fix */
+        .main-content > h2,
+        .main-content > .header-content {
+            margin-bottom: 2rem;
+            padding: 1rem 2rem;
+            background: var(--bg-primary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* Section Container Styles */
+        #landing-settings-section,
+        #user-roles-section,
+        #user-accounts-section,
+        #orders-section {
+            position: relative;
+            width: 100%;
+            max-width: 1600px; /* Maximum width for large screens */
+            padding: 2rem;
+            margin: 2rem auto 0; /* Added top margin */
+            box-sizing: border-box;
+        }
+
+        /* Wrapper for all sections */
+        .section-wrapper {
+            position: relative;
+            width: 100%;
+            padding: 0 1rem;
+            box-sizing: border-box;
+        }
+
+        .section-container {
+            position: relative;
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Card Container for Landing Settings and Hero Section */
+        .branding-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .branding-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Image upload containers */
+        .image-upload-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 1rem 0;
+            box-sizing: border-box;
+        }
+
+        .drop-zone {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        [data-theme="dark"] .section-container,
+        [data-theme="dark"] .branding-card {
+            background: #2a2d3a;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Responsive adjustments */
+        @media screen and (max-width: 1400px) {
+            .main-content {
+                padding: 1.5rem;
+            }
+            .section-container {
+                padding: 1.5rem;
+            }
+        }
+
+        @media screen and (max-width: 1024px) {
+            .branding-container {
+                grid-template-columns: 1fr;
+            }
+        }
         
         /* Sidebar and Menu Item Styles */
         .menu-item {
             position: relative;
             transition: all 0.3s ease;
+            width: 100%;
         }
 
         .menu-item.active {
@@ -1525,6 +2416,67 @@ if ($_SESSION['role_id'] == 1) {
             height: 100%;
             width: 4px;
             background: #FF7F50;
+        }
+
+        /* Submenu Styles */
+        .submenu {
+            padding-left: 2.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .menu-item.expanded .submenu {
+            max-height: 500px;
+            transition: max-height 0.3s ease-in;
+        }
+
+        .submenu-item {
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .submenu-item:hover {
+            color: #FF7F50;
+            background: rgba(255, 127, 80, 0.1);
+        }
+
+        .submenu-item.active {
+            color: #FF7F50;
+            background: rgba(255, 127, 80, 0.15);
+        }
+
+        /* Menu Toggle Button */
+        .menu-toggle {
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            color: rgba(255, 255, 255, 0.8);
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255, 127, 80, 0.1);
+            color: #FF7F50;
+        }
+
+        .menu-toggle i {
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item.expanded .menu-toggle i {
+            transform: rotate(180deg);
         }
 
         .menu-item.active a {
@@ -1952,12 +2904,27 @@ if ($_SESSION['role_id'] == 1) {
             font-size: 0.9rem;
         }
 
+        .orders-section-container {
+            max-width: 100%;
+            overflow-x: hidden;
+            padding: 1rem;
+        }
+
         .dashboard-orders-table {
             width: 100%;
             border-collapse: collapse;
             background-color: var(--bg-primary);
             border-radius: 10px;
             overflow: hidden;
+            min-width: 800px; /* Prevents table from becoming too narrow */
+        }
+
+        .orders-table-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin: 1rem 0;
         }
 
         .dashboard-orders-table th,
@@ -3362,7 +4329,7 @@ if ($_SESSION['role_id'] == 1) {
             <li class="menu-item" id="reports-item">
                 <a href="#" data-section="reports">
                     <i class="fas fa-chart-line"></i>
-                    <span>Reports</span>
+                    <span>Sales Report</span>
                 </a>
             </li>
             <li class="menu-item" id="orders-item">
@@ -3384,13 +4351,40 @@ if ($_SESSION['role_id'] == 1) {
         </ul>
     </div>
     <div id="pageOverlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); z-index: 999;"></div>
+    <?php
+    // Section handling
+    $current_section = isset($_GET['section']) ? $_GET['section'] : 'dashboard';
+    $section_titles = [
+        'dashboard' => 'Dashboard',
+        'inventory' => 'Inventory',
+        'menu-creation' => 'Menu Creation',
+        'orders' => 'Orders',
+        'accounts' => 'User Accounts',
+        'user-roles' => 'User Roles',
+        'sales-report' => 'Sales Report'
+    ];
+    $section_title = isset($section_titles[$current_section]) ? $section_titles[$current_section] : '';
+    
+    // Set section icon
+    $section_icons = [
+        'dashboard' => 'fas fa-chart-pie',
+        'inventory' => 'fas fa-box',
+        'menu-creation' => 'fas fa-utensils',
+        'orders' => 'fas fa-shopping-cart',
+        'user-accounts' => 'fas fa-users',
+        'user-roles' => 'fas fa-user-tag',
+        'sales-report' => 'fas fa-chart-line'
+    ];
+    $section_icon = isset($section_icons[$current_section]) ? $section_icons[$current_section] : 'fas fa-question';
+    ?>
     <div class="main-content" id="mainContent">
-        <header class="main-header">
-            <div class="header-content">
+        <div class="content-wrapper">
+            <header class="main-header">
+                <div class="header-content">
                 <div class="header-left">
                     <div class="header-title" id="section-title">
-                        <i class="fas fa-chart-pie dashboard-icon"></i>
-                        <h1>Dashboard</h1>
+                        <i class="<?php echo $section_icon; ?> dashboard-icon"></i>
+                        <h1><?php echo $section_title; ?></h1>
                     </div>
                 </div>
                 <div class="search-container">
@@ -3443,11 +4437,27 @@ if ($_SESSION['role_id'] == 1) {
             </div>
         </header>
 
+        <script>
+            // Handle section visibility
+            document.addEventListener('DOMContentLoaded', function() {
+                const currentSection = '<?php echo $current_section; ?>';
+                // Hide all sections first
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.add('hidden');
+                });
+                // Show the current section
+                const activeSection = document.getElementById(currentSection + '-section');
+                if (activeSection) {
+                    activeSection.classList.remove('hidden');
+                }
+            });
+        </script>
+
         <!-- Dashboard Section -->
         <section id="dashboard-section" class="content-section">
             <!-- Statistics Cards -->
             <div class="stats-container">
-                <div class="stat-card">
+                <div class="stat-card" onclick="window.location.href='admin_pg.php?section=menu-creation'" style="cursor: pointer;">
                     <div class="stat-icon">
                         <i class="fas fa-utensils"></i>
                     </div>
@@ -3465,7 +4475,7 @@ if ($_SESSION['role_id'] == 1) {
                     </div>
                 </div>
 
-                <div class="stat-card">
+                <div class="stat-card" onclick="window.location.href='admin_pg.php?section=reports'" style="cursor: pointer;">
                     <div class="stat-icon">
                         <i class="fas fa-peso-sign"></i>
                     </div>
@@ -3475,7 +4485,7 @@ if ($_SESSION['role_id'] == 1) {
                         $revenue = mysqli_fetch_assoc($total_revenue)['total'] ?? 0;
                         ?>
                         <h3>₱<?php echo number_format($revenue, 2); ?></h3>
-                        <p>Total Revenue</p>
+                        <p>Total Sales</p>
                     </div>
                     <div class="stat-trend positive">
                         <i class="fas fa-arrow-up"></i>
@@ -3483,7 +4493,7 @@ if ($_SESSION['role_id'] == 1) {
                     </div>
                 </div>
 
-                <div class="stat-card">
+                <div class="stat-card" onclick="window.location.href='admin_pg.php?section=orders'" style="cursor: pointer;">
                     <div class="stat-icon">
                         <i class="fas fa-shopping-cart"></i>
                     </div>
@@ -3501,7 +4511,7 @@ if ($_SESSION['role_id'] == 1) {
                     </div>
                 </div>
 
-                <div class="stat-card">
+                <div class="stat-card" onclick="window.location.href='admin_pg.php?section=accounts'" style="cursor: pointer;">
                     <div class="stat-icon">
                         <i class="fas fa-users"></i>
                     </div>
@@ -3707,13 +4717,13 @@ if ($_SESSION['role_id'] == 1) {
                 </div>
 
                 <div class="stat-card success">
-                    <div class="stat-icon">
-                        <i class="fas fa-chart-line"></i>
+                    <div class="stat-icon" id="movementIcon">
+                        <i class="fas fa-chart-line" style="color: #FF7F50;"></i>
                     </div>
                     <div class="stat-details">
-                        <div class="stat-number"><?php echo $fast_moving_count; ?></div>
-                        <div class="stat-label">Fast-moving</div>
-                        <div class="stat-sublabel">High demand items</div>
+                        <div id="movementNumber" class="stat-number" style="color: #FF7F50;"><?php echo $fast_moving_count; ?></div>
+                        <div id="movementLabel" class="stat-label">Moving Products</div>
+                        <div id="movementSubLabel" class="stat-sublabel">All movement items</div>
                     </div>
                     <div class="stat-chart">
                         <div class="chart-circle" style="--percent: <?php echo ($total_count > 0) ? ($fast_moving_count / $total_count) * 100 : 0; ?>%"></div>
@@ -3733,19 +4743,59 @@ if ($_SESSION['role_id'] == 1) {
                             <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; font-size: 14px;"></i>
                             <input type="text" id="inventorySearch" placeholder="Search products..." class="dark-mode-search" style="box-shadow: 0 2px 15px rgba(255, 183, 94, 0.2); border-radius: 50px; width: 600px; padding-left: 40px;">
                         </div>
-                        <div class="filter-group" style="margin-left: auto; padding-right: 20px;">
-                            <select id="categoryFilter" class="filter-select">
-                                <option value="all">All Categories</option>
-                                <option value="Main Dishes">Main Dishes</option>
-                                <option value="Side Dishes">Side Dishes</option>
-                                <option value="Desserts">Desserts</option>
-                            </select>
-                            <select id="statusFilter" class="filter-select">
+                        <div class="filter-group" style="margin-left: auto; padding-right: 20px; display: flex; gap: 10px;">
+                            <select id="statusFilter" class="movement-dropdown">
                                 <option value="all">All Status</option>
                                 <option value="out">Out of Stock</option>
                                 <option value="low">Critical Stock (≤10)</option>
-                                <option value="in">In Stock</option>
+                                <option value="in">Sufficient</option>
                             </select>
+                            <select id="movementFilter" class="movement-dropdown" onchange="updateMovementCard(this.value)">
+                                <option value="all">Moving Products</option>
+                                <option value="fast">Fast Moving</option>
+                                <option value="slow">Slow Moving</option>
+                                <option value="non">Non Moving</option>
+                            </select>
+                            <script>
+                                function updateMovementCard(value) {
+                                    const movementIcon = document.getElementById('movementIcon').querySelector('i');
+                                    const movementNumber = document.getElementById('movementNumber');
+                                    const statLabel = document.getElementById('movementLabel');
+                                    const statSubLabel = document.getElementById('movementSubLabel');
+                                    const card = document.querySelector('.stat-card.success');
+                                    
+                                    switch(value) {
+                                        case 'fast':
+                                            movementIcon.className = 'fas fa-chart-line';
+                                            movementIcon.style.color = '#4CAF50';
+                                            movementNumber.style.color = '#4CAF50';
+                                            statLabel.textContent = 'Fast Moving';
+                                            statSubLabel.textContent = 'High demand items';
+                                            break;
+                                        case 'slow':
+                                            movementIcon.className = 'fas fa-clock';
+                                            movementIcon.style.color = '#FFB75E';
+                                            movementNumber.style.color = '#FFB75E';
+                                            statLabel.textContent = 'Slow Moving';
+                                            statSubLabel.textContent = 'Regular demand items';
+                                            break;
+                                        case 'non':
+                                            movementIcon.className = 'fas fa-stop';
+                                            movementIcon.style.color = '#FF6B6B';
+                                            movementNumber.style.color = '#FF6B6B';
+                                            statLabel.textContent = 'Non Moving';
+                                            statSubLabel.textContent = 'Low demand items';
+                                            break;
+                                        default:
+                                            movementIcon.className = 'fas fa-chart-line';
+                                            movementIcon.style.color = '#FF7F50';
+                                            movementNumber.style.color = '#FF7F50';
+                                            statLabel.textContent = 'Moving Products';
+                                            statSubLabel.textContent = 'All movement items';
+                                            break;
+                                    }
+                                }
+                            </script>
                         </div>
                     </div>
 
@@ -3879,10 +4929,8 @@ if ($_SESSION['role_id'] == 1) {
                                 <th>Category</th>
                                 <th>Current Stock</th>
                                 <th>UOM</th>
-                                <th>Expiration Date</th>
                                 <th>Price</th>
                                 <th>Status</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -3910,34 +4958,8 @@ if ($_SESSION['role_id'] == 1) {
                                 <td><?php echo $product['category'] ?? 'Uncategorized'; ?></td>
                                 <td><?php echo $product['stock']; ?></td>
                                 <td><?php echo $product['uom'] ?? 'N/A'; ?></td>
-                                <td><?php 
-                                    if (!empty($product['expiry_date'])) {
-                                        $expiry_date = new DateTime($product['expiry_date']);
-                                        $now = new DateTime();
-                                        $diff = $now->diff($expiry_date);
-                                        $days_until_expiry = $diff->days;
-                                        
-                                        if ($now > $expiry_date) {
-                                            echo '<span class="expiry-warning">Expired</span>';
-                                        } else if ($days_until_expiry <= 30) {
-                                            echo '<span class="expiry-warning">Expires in ' . $days_until_expiry . ' days</span>';
-                                        } else {
-                                            echo date('M d, Y', strtotime($product['expiry_date']));
-                                        }
-                                    } else {
-                                        echo 'N/A';
-                                    }
-                                ?></td>
                                 <td>₱<?php echo number_format($product['price'], 2); ?></td>
                                 <td><span class="status-badge <?php echo $status_class; ?>"><?php echo $stock_status; ?></span></td>
-                                <td class="action-buttons">
-                                    <button class="action-btn edit" title="Update Stock" onclick="updateStock(<?php echo $product['id']; ?>)">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    <button class="action-btn history" title="View Stock History" onclick="viewStockHistory(<?php echo $product['id']; ?>)">
-                                        <i class="fas fa-history"></i>
-                                    </button>
-                                </td>
                             </tr>
                         <?php
                             }
@@ -3977,96 +4999,7 @@ if ($_SESSION['role_id'] == 1) {
             </div>
         </section>
 
-        <!-- Restocking Section -->
-        <section id="restocking-section" class="content-section hidden">
-            <div class="section-header">
-                <h2>Restocking</h2>
-            </div>
-            <div class="restocking-container">
-                <div class="restock-content">
-                    <h2>Record Restocking</h2>
-                    <form id="restockForm" method="POST">
-                        <div class="form-group">
-                            <label for="product_id">Product</label>
-                            <select id="product_id" name="product_id" required>
-                                <option value="">Select a product</option>
-                                <?php
-                                $product_query = "SELECT id, product_name, unit_measurement FROM new_products ORDER BY product_name";
-                                $product_result = mysqli_query($conn, $product_query);
-                                while($row = mysqli_fetch_assoc($product_result)) {
-                                    echo "<option value='" . $row['id'] . "'>" 
-                                        . htmlspecialchars($row['product_name']) . " (" . $row['unit_measurement'] . ")</option>";
-                                }
-                                ?>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="quantity">Quantity</label>
-                            <input type="number" id="quantity" name="quantity" step="0.01" min="0.01" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="unitCost">Cost per Unit (₱)</label>
-                            <input type="number" id="unitCost" name="unitCost" step="0.01" min="0.01" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="expirationDate">Expiration Date</label>
-                            <input type="date" id="expirationDate" name="expirationDate" required>
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn-primary">Record Restocking</button>
-                        </div>
-                    </form>
-                </div>
 
-                <!-- Restock Records Table -->
-                <div class="restock-records">
-                    <div class="records-header">
-                        <h3>Recent Restocking Records</h3>
-                       
-                    </div>
-                    <div class="table-container">
-                        <table class="restock-table">
-                            <thead>
-                                <tr>
-                                    <th>Product</th>
-                                    <th>Current Stock</th>
-                                    <th>Restock Quantity</th>
-                                    <th>Cost/Unit</th>
-                                    <th>Total Cost</th>
-                                    <th>Expiration Date</th>
-                                    <th>Restock Date</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php
-                                $restock_query = "SELECT r.*, p.unit_measurement 
-                                                FROM restocking r 
-                                                JOIN new_products p ON r.product_id = p.id 
-                                                ORDER BY r.restock_date DESC LIMIT 10";
-                                $restock_result = mysqli_query($conn, $restock_query);
-                                
-                                while($restock = mysqli_fetch_assoc($restock_result)) {
-                                    $total_cost = $restock['restock_quantity'] * $restock['cost_per_unit'];
-                                    echo "<tr>";
-                                    echo "<td>" . htmlspecialchars($restock['product_name']) . "</td>";
-                                    echo "<td>" . $restock['current_stock'] . " " . $restock['unit_measurement'] . "</td>";
-                                    echo "<td>" . $restock['restock_quantity'] . " " . $restock['unit_measurement'] . "</td>";
-                                    echo "<td>₱" . number_format($restock['cost_per_unit'], 2) . "</td>";
-                                    echo "<td>₱" . number_format($total_cost, 2) . "</td>";
-                                    echo "<td>" . date('M d, Y', strtotime($restock['expiration_date'])) . "</td>";
-                                    echo "<td>" . date('M d, Y', strtotime($restock['restock_date'])) . "</td>";
-                                    echo "<td><span class='status-badge status-" . strtolower($restock['status']) . "'>" 
-                                         . ucfirst($restock['status']) . "</span></td>";
-                                    echo "</tr>";
-                                }
-                                ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
 
         <!-- Menu Creation Section -->
         <section id="menu-creation-section" class="content-section hidden">
@@ -4173,6 +5106,57 @@ if ($_SESSION['role_id'] == 1) {
             </div>
         </section>
 
+        <!-- Restocking Section -->
+        <section id="restocking-section" class="content-section hidden">
+            <div class="restocking-container">
+                <div class="products-table-section">
+                    <div class="table-header">
+                        <h3>Newly Added Products</h3>
+                        <div class="search-container">
+                            <input type="text" id="productSearch" placeholder="Search products..." class="search-input">
+                        </div>
+                    </div>
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th width="40">ID</th>
+                                <th>Product Name</th>
+                                <th width="80">Markup Value</th>
+                                <th width="80">Category ID</th>
+                                <th>Category Name</th>
+                                <th width="100">Unit Measurement</th>
+                                <th width="130">Created At</th>
+                                <th width="130">Updated At</th>
+                            </tr>
+                        </thead>
+                            <tbody>
+                                <?php
+                                $new_products = getNewProducts($conn);
+                                if(mysqli_num_rows($new_products) > 0) {
+                                    while($row = mysqli_fetch_assoc($new_products)) {
+                                        echo "<tr>";
+                                        echo "<td style='text-align: center'>" . $row['id'] . "</td>";
+                                        echo "<td>" . $row['product_name'] . "</td>";
+                                        echo "<td>" . $row['markup_value'] . "</td>";
+                                        echo "<td style='text-align: center'>" . $row['category_id'] . "</td>";
+                                        echo "<td>" . $row['category_name'] . "</td>";
+                                        echo "<td>" . $row['unit_measurement'] . "</td>";
+                                        echo "<td>" . $row['created_at'] . "</td>";
+                                        echo "<td>" . $row['updated_at'] . "</td>";
+                                        echo "</tr>";
+                                    }
+                                } else {
+                                    echo "<tr><td colspan='8' style='text-align: center'>No new products found</td></tr>";
+                                }
+                                ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            </section>
+
         <!-- Inventory Section -->
                 </form>
             </div>
@@ -4182,16 +5166,23 @@ if ($_SESSION['role_id'] == 1) {
                 <div class="category-modal-content">
                     <div class="category-modal-header">
                         <h3>Add New Category</h3>
-                        <span class="close" onclick="closeAddCategoryModal()">&times;</span>
+                        <button class="close" onclick="closeAddCategoryModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
                     <form id="addCategoryForm" onsubmit="return handleAddCategory(event)">
                         <div class="form-group">
                             <label for="newCategoryName">Category Name</label>
-                            <input type="text" id="newCategoryName" name="categoryName" required>
+                            <input type="text" id="newCategoryName" name="categoryName" required 
+                                   placeholder="Enter category name">
                         </div>
                         <div class="form-actions">
-                            <button type="button" class="btn btn-secondary" onclick="closeAddCategoryModal()">Cancel</button>
-                            <button type="submit" class="btn btn-primary">Add Category</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeAddCategoryModal()">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Category
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -4262,6 +5253,150 @@ if ($_SESSION['role_id'] == 1) {
                 <p>Welcome to your admin dashboard</p>
             </div>
         </section>
+
+        <style>
+            /* Dark mode styles for roles section modals */
+            .modal {
+                background-color: rgba(0, 0, 0, 0.7) !important;
+            }
+            .modal-content {
+                background-color: #1a1a1a !important;
+                color: #ffffff !important;
+                border: 1px solid #333 !important;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+            }
+            
+            /* Input fields dark mode */
+            .modal-content input[type="text"],
+            .modal-content input[type="email"],
+            .modal-content input[type="password"],
+            .modal-content #username,
+            .modal-content #firstName,
+            .modal-content #lastName,
+            .modal-content #email,
+            .modal-content #password,
+            .modal-content #confirmPassword {
+                background-color: #2d2d2d !important;
+                color: #ffffff !important;
+                border: 1px solid #444 !important;
+                border-radius: 6px;
+                padding: 8px 12px;
+            }
+
+            .modal-content input[type="text"]:focus,
+            .modal-content input[type="email"]:focus,
+            .modal-content input[type="password"]:focus,
+            .modal-content #username:focus,
+            .modal-content #firstName:focus,
+            .modal-content #lastName:focus,
+            .modal-content #email:focus,
+            .modal-content #password:focus,
+            .modal-content #confirmPassword:focus {
+                border-color: #FF7F50 !important;
+                box-shadow: 0 0 0 2px rgba(255, 127, 80, 0.2) !important;
+                outline: none;
+            }
+
+            /* Admin note styles */
+            .admin-note {
+                background-color: #2d2d2d !important;
+                border: 1px solid #444 !important;
+                border-radius: 8px;
+                padding: 15px;
+                margin: 15px 0;
+            }
+
+            .note-content {
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .note-content i {
+                color: #FF7F50;
+                font-size: 18px;
+                margin-top: 3px;
+            }
+
+            .note-content p {
+                color: #b0b0b0 !important;
+                margin: 0;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+            /* Show admin note only for admin role */
+            #adminPermissions {
+                display: none;
+            }
+
+            [data-role="2"] #adminPermissions {
+                display: block;
+            }
+            .modal-header {
+                border-bottom: 1px solid #333 !important;
+                background-color: #1a1a1a !important;
+            }
+            .modal-header h2 {
+                color: #ffffff !important;
+            }
+            .form-group label {
+                color: #ffffff !important;
+            }
+            .form-group input, 
+            .form-group select,
+            .form-group textarea {
+                background-color: #2d2d2d !important;
+                color: #ffffff !important;
+                border: 1px solid #444 !important;
+            }
+            .form-group input:focus,
+            .form-group select:focus,
+            .form-group textarea:focus {
+                border-color: #FF7F50 !important;
+                box-shadow: 0 0 0 2px rgba(255, 127, 80, 0.2) !important;
+            } 
+            .close {
+                color: #ffffff !important;
+            }
+            .close:hover {
+                color: #FF7F50 !important;
+            }
+            .form-actions button {
+                background: #2d2d2d !important;
+                color: #ffffff !important;
+                border: 1px solid #444 !important;
+            }
+            .form-actions button:hover {
+                background: #3d3d3d !important;
+            }
+            .checkbox-group {
+                background-color: #2d2d2d !important;
+                border: 1px solid #444 !important;
+                padding: 15px !important;
+                border-radius: 4px !important;
+            }
+            .checkbox-group label {
+                color: #ffffff !important;
+            }
+            .modal input[type="checkbox"] {
+                background-color: #2d2d2d !important;
+                border: 1px solid #444 !important;
+            }
+            .modal input[type="checkbox"]:checked {
+                background-color: #FF7F50 !important;
+                border-color: #FF7F50 !important;
+            }
+            .cancel-btn {
+                background-color: #2d2d2d !important;
+                color: #ffffff !important;
+                border: 1px solid #444 !important;
+            }
+            .create-account-btn {
+                background-color: #FF7F50 !important;
+                color: #ffffff !important;
+            }
+        </style>
 
         <!-- User Roles Section -->
         <section id="roles-section" class="content-section hidden">
@@ -4354,6 +5489,30 @@ if ($_SESSION['role_id'] == 1) {
 
 
             <!-- Create User Form Modal -->
+            <script>
+                function showCreateUserForm(roleId) {
+                    document.getElementById('roleId').value = roleId;
+                    const modal = document.getElementById('createUserModal');
+                    modal.style.display = 'block';
+                    modal.setAttribute('data-role', roleId);
+                }
+
+                function hideCreateUserForm() {
+                    document.getElementById('createUserModal').style.display = 'none';
+                    document.getElementById('createUserForm').reset();
+                }
+
+                function validateForm() {
+                    const password = document.getElementById('password').value;
+                    const confirmPassword = document.getElementById('confirmPassword').value;
+                    if (password !== confirmPassword) {
+                        alert('Passwords do not match!');
+                        return false;
+                    }
+                    return true;
+                }
+            </script>
+
             <div id="createUserModal" class="modal">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -4406,34 +5565,11 @@ if ($_SESSION['role_id'] == 1) {
                         <input type="hidden" name="createUser" value="1">
                         <input type="hidden" name="roleId" id="roleId">
 
-                        <!-- Admin Permissions Section -->
-                        <div id="adminPermissions" class="permissions-section" style="display: none;">
-                            <h4>Admin Permissions</h4>
-                            <div class="permissions-grid">
-                                <div class="permission-item">
-                                    <input type="checkbox" id="perm_dashboard" name="permissions[]" value="dashboard">
-                                    <label for="perm_dashboard">Dashboard Access</label>
-                                </div>
-                                <div class="permission-item">
-                                    <input type="checkbox" id="perm_landing" name="permissions[]" value="landing">
-                                    <label for="perm_landing">Landing Settings</label>
-                                </div>
-                                <div class="permission-item">
-                                    <input type="checkbox" id="perm_inventory" name="permissions[]" value="inventory">
-                                    <label for="perm_inventory">Inventory Management</label>
-                                </div>
-                                <div class="permission-item">
-                                    <input type="checkbox" id="perm_menu" name="permissions[]" value="menu">
-                                    <label for="perm_menu">Products</label>
-                                </div>
-                                <div class="permission-item">
-                                    <input type="checkbox" id="perm_orders" name="permissions[]" value="orders">
-                                    <label for="perm_orders">Order Management</label>
-                                </div>
-                                <div class="permission-item">
-                                    <input type="checkbox" id="perm_reports" name="permissions[]" value="reports">
-                                    <label for="perm_reports">Reports Access</label>
-                                </div>
+                        <!-- Admin Note Section -->
+                        <div id="adminPermissions" class="permissions-section admin-note">
+                            <div class="note-content">
+                                <i class="fas fa-info-circle"></i>
+                                <p>Important: Admin accounts have full system access. Ensure you follow security best practices and only grant admin privileges to trusted personnel.</p>
                             </div>
                         </div>
 
@@ -4763,11 +5899,26 @@ if ($_SESSION['role_id'] == 1) {
                     cursor: pointer;
                 }
 
-                .features-list {
-                    margin: 10px 0;
-                }
+.features-list {
+                margin: 10px 0;
+            }
 
-                .feature-item {
+            .total-cost-display {
+                padding: 8px 12px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                background: #f9fafb;
+                font-size: 14px;
+                min-height: 37px;
+                display: flex;
+                align-items: center;
+            }
+
+            [data-theme="dark"] .total-cost-display {
+                background: #2d303a;
+                border-color: rgba(255, 255, 255, 0.1);
+                color: #fff;
+            }                .feature-item {
                     display: flex;
                     align-items: center;
                     gap: 10px;

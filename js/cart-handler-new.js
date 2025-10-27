@@ -91,25 +91,92 @@ function updateCartTotalPrice() {
     }
 }
 
+// Note: Using global showNotification function from notifications.js
+
+// Function to show cart notification
+function showCartNotification(message) {
+    // Remove any existing notifications first
+    const existingNotifications = document.querySelectorAll('.cart-alert');
+    existingNotifications.forEach(notif => notif.remove());
+
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = 'cart-alert';
+    notification.innerHTML = `
+        <i class="fas fa-check-circle"></i>
+        <span>${message}</span>
+    `;
+
+    // Add styles directly to the element
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #4CAF50;
+        color: white;
+        padding: 16px 24px;
+        border-radius: 4px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        z-index: 999999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        transform: translateX(110%);
+        transition: transform 0.3s ease;
+    `;
+
+    // Add styles for the icon
+    notification.querySelector('i').style.cssText = `
+        font-size: 20px;
+    `;
+
+    // Add to document
+    document.body.appendChild(notification);
+
+    // Trigger animation
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 100);
+
+    // Remove after delay
+    setTimeout(() => {
+        notification.style.transform = 'translateX(110%)';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
 // Add to cart function
 function addToCart(productCard) {
+    console.log('addToCart called with:', productCard); // Debug log
+
     const id = productCard.dataset.id;
     const name = productCard.querySelector('.product-name').textContent;
     const price = parseFloat(productCard.querySelector('.product-price').textContent.replace('₱', ''));
     const image = productCard.querySelector('.product-image img').getAttribute('src').split('/').pop();
 
+    console.log('Product details:', { id, name, price, image }); // Debug log
+
     let cart = JSON.parse(sessionStorage.getItem('cart') || '[]');
     const existingItem = cart.find(item => item.id === id);
 
-    if (existingItem) {
-        existingItem.quantity++;
-    } else {
-        cart.push({ id, name, price, image, quantity: 1 });
-    }
+    try {
+        if (existingItem) {
+            existingItem.quantity++;
+            console.log('Showing notification for increased quantity'); // Debug log
+            showCartNotification(`Increased ${name} quantity in cart`);
+        } else {
+            cart.push({ id, name, price, image, quantity: 1 });
+            console.log('Showing notification for new item'); // Debug log
+            showCartNotification(`${name} added to cart`);
+        }
 
-    sessionStorage.setItem('cart', JSON.stringify(cart));
-    updateCartCount();
-    showNotification('Item added to cart');
+        sessionStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+    } catch (error) {
+        console.error('Error in addToCart:', error); // Debug log for errors
+    }
 }
 
 // Function to update cart display in modal
@@ -131,10 +198,15 @@ function updateCartDisplay() {
     }
 
     cartItems.innerHTML = '';
-    cart.forEach(item => {
+    cart.forEach(async (item) => {
         const itemDiv = document.createElement('div');
         itemDiv.className = 'cart-item';
         itemDiv.setAttribute('data-id', item.id);
+        
+        // Get stock information
+        const response = await fetch(`get_product_stock.php?product_id=${item.id}`);
+        const data = await response.json();
+        const availableStock = data.success ? parseInt(data.stock) : 0;
         
         itemDiv.innerHTML = `
             <div class="checkbox-wrapper">
@@ -144,10 +216,12 @@ function updateCartDisplay() {
             <img src="uploaded_img/${item.image}" alt="${item.name}" class="cart-item-image">
             <div class="cart-item-details">
                 <h3>${item.name}</h3>
+                <div class="stock-info">Available Stock: ${availableStock}</div>
                 <div class="price">₱${(item.price * item.quantity).toFixed(2)}</div>
                 <div class="controls">
                     <button type="button" class="btn minus" data-id="${item.id}">-</button>
-                    <span class="quantity">${item.quantity}</span>
+                    <input type="number" class="quantity-input" value="${item.quantity}" 
+                           min="1" max="${availableStock}" data-id="${item.id}">
                     <button type="button" class="btn plus" data-id="${item.id}">+</button>
                     <button type="button" class="remove" data-id="${item.id}">
                         <i class="fas fa-trash"></i>
@@ -163,6 +237,52 @@ function updateCartDisplay() {
             itemDiv.classList.toggle('selected', e.target.checked);
             updateCartTotalPrice();
         });
+
+        // Add quantity input event listener
+        const quantityInput = itemDiv.querySelector('.quantity-input');
+        if (quantityInput) {
+            quantityInput.addEventListener('input', async (e) => {
+                const newValue = e.target.value.replace(/[^0-9]/g, '');
+                e.target.value = newValue;
+                
+                if (newValue) {
+                    const cartItem = e.target.closest('.cart-item');
+                    const id = cartItem.dataset.id;
+                    let cart = JSON.parse(sessionStorage.getItem('cart') || '[]');
+                    const cartItemIndex = cart.findIndex(item => item.id.toString() === id.toString());
+
+                    if (cartItemIndex !== -1) {
+                        const response = await fetch(`get_product_stock.php?product_id=${id}`);
+                        const data = await response.json();
+                        const availableStock = data.success ? parseInt(data.stock) : 0;
+                        
+                        // Validate and adjust quantity
+                        let newQuantity = Math.max(1, Math.min(parseInt(newValue), availableStock));
+                        
+                        // Update cart and UI
+                        cart[cartItemIndex].quantity = newQuantity;
+                        e.target.value = newQuantity;
+                        cartItem.querySelector('.price').textContent = `₱${(cart[cartItemIndex].price * newQuantity).toFixed(2)}`;
+                        
+                        // Show notification if quantity was adjusted
+                        if (newQuantity !== parseInt(newValue)) {
+                            showCartNotification(`Quantity adjusted to ${newQuantity} (maximum available stock)`);
+                        }
+                        
+                        sessionStorage.setItem('cart', JSON.stringify(cart));
+                        updateCartTotalPrice();
+                        updateCartCount();
+                    }
+                }
+            });
+
+            // Prevent typing non-numeric characters
+            quantityInput.addEventListener('keypress', (e) => {
+                if (!/[0-9]/.test(e.key)) {
+                    e.preventDefault();
+                }
+            });
+        }
 
         cartItems.appendChild(itemDiv);
     });
@@ -218,15 +338,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cartItemIndex = cart.findIndex(item => item.id.toString() === id.toString());
 
                 if (cartItemIndex !== -1) {
-                    if (target.classList.contains('plus')) {
-                        cart[cartItemIndex].quantity++;
-                        cartItem.querySelector('.quantity').textContent = cart[cartItemIndex].quantity;
-                        cartItem.querySelector('.price').textContent = `₱${(cart[cartItemIndex].price * cart[cartItemIndex].quantity).toFixed(2)}`;
-                    } else if (target.classList.contains('minus') && cart[cartItemIndex].quantity > 1) {
-                        cart[cartItemIndex].quantity--;
-                        cartItem.querySelector('.quantity').textContent = cart[cartItemIndex].quantity;
-                        cartItem.querySelector('.price').textContent = `₱${(cart[cartItemIndex].price * cart[cartItemIndex].quantity).toFixed(2)}`;
-                    } else if (target.classList.contains('remove') || target.closest('.remove')) {
+                    // Handle quantity input changes
+            const quantityInput = cartItem.querySelector('.quantity-input');
+            const updateQuantity = async (newQuantity) => {
+                // Get current stock
+                const response = await fetch(`get_product_stock.php?product_id=${id}`);
+                const data = await response.json();
+                const availableStock = data.success ? parseInt(data.stock) : 0;
+
+                // Validate and adjust quantity
+                newQuantity = Math.max(1, Math.min(newQuantity, availableStock));
+                
+                // Update cart and UI
+                cart[cartItemIndex].quantity = newQuantity;
+                quantityInput.value = newQuantity;
+                cartItem.querySelector('.price').textContent = `₱${(cart[cartItemIndex].price * newQuantity).toFixed(2)}`;
+                
+                // Show notification if quantity was adjusted
+                if (newQuantity !== parseInt(quantityInput.value)) {
+                    showCartNotification(`Quantity adjusted to ${newQuantity} (maximum available stock)`);
+                }
+            };
+
+            if (target.classList.contains('plus')) {
+                updateQuantity(cart[cartItemIndex].quantity + 1);
+            } else if (target.classList.contains('minus') && cart[cartItemIndex].quantity > 1) {
+                updateQuantity(cart[cartItemIndex].quantity - 1);
+            } else if (target.classList.contains('remove') || target.closest('.remove')) {
                         cart.splice(cartItemIndex, 1);
                         cartItem.remove();
                     }

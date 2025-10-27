@@ -36,7 +36,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="K-Food Delight - Experience authentic Korean fusion cuisine in Quezon City">
-    <title>K-Food Delight - K-FOOD DELIGHTS</title>
+        <title>K-FOOD DELIGHT</title>
+    <style>
+        .explore-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, #FF6B6B, #FFB75E);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .explore-menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        .explore-menu-btn i {
+            margin-left: 5px;
+            transition: transform 0.3s ease;
+        }
+        
+        .explore-menu-btn:hover i {
+            transform: translateX(5px);
+        }
+    </style>
     <link rel="stylesheet" href="css/modern-style.css">
     <link rel="stylesheet" href="css/new-style.css">
     <link rel="stylesheet" href="css/preloader.css">
@@ -45,6 +76,7 @@
     <link rel="stylesheet" href="css/cart.css">
     <link rel="stylesheet" href="css/cart-simple-new.css">
     <link rel="stylesheet" href="css/orders-modal.css">
+    <link rel="stylesheet" href="css/cart-notifications.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="icon" type="image/png" href="images/favicon.png">
@@ -179,8 +211,8 @@
     <div class="hero-content">
         <h1 class="hero-title">K-FOOD DELIGHTS</h1>
         <p class="hero-subtitle">Experience the perfect blend of traditional flavors and modern creativity</p>
-        <a href="#order" class="cta-button">
-            <span>Explore Our Menu</span>
+        <a href="menu_products.php" class="explore-menu-btn">
+            Explore Our Menu
             <i class="fas fa-arrow-right"></i>
         </a>
     </div>
@@ -197,7 +229,7 @@
             <p class="menu-subtitle">Discover our selection of delicious K-FOOD DELIGHTS</p>
             
             <div class="menu-categories">
-                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn active" data-category="all">Best Sellers</button>
                 <?php
                 // Fetch unique categories
                 $category_query = "SELECT DISTINCT category_name FROM product_categories ORDER BY id";
@@ -476,6 +508,25 @@
             animation: fadeIn 0.5s ease-in;
         }
 
+        .coming-soon-message {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .coming-soon-message i {
+            font-size: 2rem;
+            color: #FF6B6B;
+            margin-bottom: 10px;
+        }
+
+        .coming-soon-message p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -520,8 +571,6 @@
         }
     </style>
 
-    <script src="js/notifications.js"></script>
-    <script src="js/notifications.js"></script>
     <script src="js/cartItemTemplate.js"></script>
     <script src="js/cart-handler-new.js"></script>
     <script src="js/script.js"></script>

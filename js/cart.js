@@ -223,27 +223,6 @@ class Cart {
                 </div>
             </div>
         `).join('');
-            <div class="cart-item" data-id="${item.id}">
-                <input 
-                    type="checkbox" 
-                    class="cart-item-checkbox" 
-                    data-id="${item.id}" 
-                    ${selectedItems.includes(item.id) ? 'checked' : ''}>
-                <img src="uploaded_img/${item.image}" alt="${item.name}" class="cart-item-image">
-                <div class="cart-item-details">
-                    <h3>${item.name}</h3>
-                    <div class="cart-item-price">₱${(item.price * item.quantity).toFixed(2)}</div>
-                    <div class="cart-item-controls">
-                        <button class="quantity-btn minus" data-id="${item.id}">-</button>
-                        <span class="quantity">${item.quantity}</span>
-                        <button class="quantity-btn plus" data-id="${item.id}">+</button>
-                        <button class="remove-btn" data-id="${item.id}">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `).join('');
 
         // Calculate and display subtotal
         if (subtotalElement) {
@@ -404,43 +383,19 @@ class Cart {
                         `;
                     }
                 }
-                }
             });
         }
 
         // Cart modal toggle
-        // Simplified cart event handler
-        const cartBtn = document.getElementById('cartBtn');
-        const cartModal = document.getElementById('cartModal');
-        const closeCartBtn = document.getElementById('closeCartBtn');
-        const cartItems = document.getElementById('cartItems');
+        let cartBtn = document.getElementById('cartBtn');
+        let cartModal = document.getElementById('cartModal');
+        let closeCartBtn = document.getElementById('closeCartBtn');
 
         if (cartBtn && cartModal && closeCartBtn) {
             cartBtn.addEventListener('click', () => {
                 cartModal.style.display = 'block';
-                this.renderCart();
+                this.updateCartDisplay(); // Changed from renderCart to updateCartDisplay
             });
-
-            // Handle cart item events with delegation
-            cartItems.addEventListener('change', (e) => {
-                if (e.target.classList.contains('cart-item-checkbox')) {
-                    const itemId = e.target.dataset.id;
-                    let selectedItems = JSON.parse(sessionStorage.getItem('selectedItems') || '[]');
-                    
-                    if (e.target.checked) {
-                        if (!selectedItems.includes(itemId)) {
-                            selectedItems.push(itemId);
-                        }
-                    } else {
-                        selectedItems = selectedItems.filter(id => id !== itemId);
-                    }
-                    
-                    sessionStorage.setItem('selectedItems', JSON.stringify(selectedItems));
-                    this.updateTotal();
-                }
-            });
-
-            // Remove the change event listener as we handle checkboxes in click event
 
             closeCartBtn.addEventListener('click', () => {
                 cartModal.style.display = 'none';

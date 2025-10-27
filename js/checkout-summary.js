@@ -1,15 +1,29 @@
 // Handle order summary display
 function loadOrderSummary() {
+    console.log('Loading order summary...');
+    
+    // First check for buyNowItem
+    const buyNowItem = JSON.parse(sessionStorage.getItem('buyNowItem') || 'null');
+    // Then check for regular cart items
     const selectedItems = JSON.parse(sessionStorage.getItem('selectedItems') || '[]');
     const cartItems = JSON.parse(sessionStorage.getItem('cart') || '[]');
+    
     const orderItems = document.getElementById('orderItems');
     const totalAmountElement = document.querySelector('.total-amount');
     const totalSpan = document.getElementById('totalAmount');
     
-    if (!orderItems) return;
+    console.log('Buy Now Item:', buyNowItem);
+    console.log('Selected Items:', selectedItems);
+    console.log('Cart Items:', cartItems);
     
-    // Filter cart items to only include selected ones
-    const selectedCartItems = cartItems.filter(item => selectedItems.includes(item.id));
+    if (!orderItems) {
+        console.log('Order items container not found');
+        return;
+    }
+    
+    // If we have a buyNowItem, use that directly
+    const selectedCartItems = buyNowItem ? [buyNowItem] : cartItems.filter(item => selectedItems.includes(item.id));
+    console.log('Selected cart items for display:', selectedCartItems);
     
     if (selectedCartItems.length === 0) {
         orderItems.innerHTML = '<div class="empty-cart">No items selected for checkout</div>';

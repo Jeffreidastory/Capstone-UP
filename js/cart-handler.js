@@ -8,6 +8,10 @@ async function addToCart(productCard) {
     const price = parseFloat(priceText.replace('₱', ''));
     const imageElement = productCard.querySelector('.product-image img');
     const image = imageElement.src.split('/').pop();
+    
+    // First check if item already exists in cart
+    let cart = JSON.parse(sessionStorage.getItem('cart') || '[]');
+    const existingItem = cart.find(item => item.id === id);
 
     try {
         // Check stock first
