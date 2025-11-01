@@ -77,6 +77,7 @@
     <link rel="stylesheet" href="css/cart-simple-new.css">
     <link rel="stylesheet" href="css/orders-modal.css">
     <link rel="stylesheet" href="css/cart-notifications.css">
+    <link rel="stylesheet" href="css/product-modal.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="icon" type="image/png" href="images/favicon.png">
@@ -329,7 +330,7 @@
                     </div>
                     <div class="contact-item">
                         <i class="fas fa-envelope"></i>
-                        <p>info@kfooddelight.com</p>
+                        <p>Kfood.delight@gmail.com</p>
                     </div>
                 </div>
             </div>
@@ -383,9 +384,9 @@
                 <h3>K-Food Delight</h3>
                 <p>Experience the perfect blend of Korean and Filipino cuisine.</p>
                 <div class="social-links">
-                    <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.facebook.com/kfood.delight" target="_blank" class="social-link"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/kfood.delight" target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="https://ph.shp.ee/L1qVnut" target="_blank" class="social-link"><i class="fa-solid fa-shop"></i></a>
                 </div>
             </div>
             <div class="footer-section">
@@ -572,6 +573,32 @@
     </style>
 
     <script src="js/cartItemTemplate.js"></script>
+    <!-- Product Detail Modal -->
+    <div id="productDetailModal" class="product-detail-modal">
+        <div class="product-modal-content">
+            <div class="product-modal-header">
+                <h2>Product Details</h2>
+                <button class="modal-close-btn" onclick="closeProductModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="product-modal-body">
+                <img src="" alt="" class="modal-product-image" id="modalProductImage">
+                <div class="modal-product-info">
+                    <h3 class="modal-product-name" id="modalProductName"></h3>
+                    <p class="modal-product-description" id="modalProductDescription"></p>
+                    <div class="modal-product-price" id="modalProductPrice"></div>
+                    <div class="modal-action-buttons">
+                        <button class="modal-add-to-cart" onclick="addToCartFromModal(this)" data-product-id="">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="js/cart-handler-new.js"></script>
     <script src="js/script.js"></script>
     <script src="js/smooth-scroll.js"></script>
@@ -579,6 +606,71 @@
     <script src="js/orders-modal.js"></script>
     <script src="js/order-placement.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+    // Product Modal Functions
+    function showProductModal(productId, name, description, price, image) {
+        const modal = document.getElementById('productDetailModal');
+        const modalImage = document.getElementById('modalProductImage');
+        const modalName = document.getElementById('modalProductName');
+        const modalDescription = document.getElementById('modalProductDescription');
+        const modalPrice = document.getElementById('modalProductPrice');
+        const addToCartBtn = modal.querySelector('.modal-add-to-cart');
+
+        modalImage.src = 'uploaded_img/' + image;
+        modalImage.alt = name;
+        modalName.textContent = name;
+        modalDescription.textContent = description;
+        modalPrice.textContent = '₱' + parseFloat(price).toFixed(2);
+        addToCartBtn.setAttribute('data-product-id', productId);
+
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductModal() {
+        const modal = document.getElementById('productDetailModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('productDetailModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeProductModal();
+        }
+    });
+
+    // Add click handlers to all product cards
+    document.addEventListener('DOMContentLoaded', function() {
+        const productCards = document.querySelectorAll('.product-card');
+        productCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Don't open modal if clicking the Add to Cart button
+                if (!e.target.classList.contains('add-to-cart-btn') && !e.target.closest('.add-to-cart-btn')) {
+                    const productId = this.getAttribute('data-id');
+                    const name = this.querySelector('.product-name').textContent;
+                    const description = this.querySelector('.product-description')?.textContent || 'No description available';
+                    const priceText = this.querySelector('.product-price').textContent;
+                    const price = parseFloat(priceText.replace('₱', ''));
+                    const image = this.querySelector('img').getAttribute('src').split('/').pop();
+
+                    showProductModal(productId, name, description, price, image);
+                }
+            });
+        });
+    });
+
+    function addToCartFromModal(button) {
+        const productId = button.getAttribute('data-product-id');
+        // Find the original add to cart button for this product
+        const originalButton = document.querySelector(`.product-card[data-id="${productId}"] .add-to-cart-btn`);
+        if (originalButton) {
+            originalButton.click(); // Trigger the click event on the original button
+        }
+        closeProductModal();
+    }
+    </script>
 
 </body>
 </html>

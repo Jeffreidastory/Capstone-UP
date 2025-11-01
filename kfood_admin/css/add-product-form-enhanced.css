@@ -1,0 +1,50 @@
+.form-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Two columns */
+    gap: 2rem;
+}
+
+/* Make description field take full width */
+.form-group.description-field {
+    grid-column: 1 / -1; /* Span both columns */
+}
+
+.form-group textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+[data-theme="dark"] .form-group textarea {
+    background: #32364a;
+    border-color: #454b60;
+    color: #fff;
+}
+
+.form-group textarea:focus {
+    outline: none;
+    border-color: #FF7F50;
+    box-shadow: 0 0 0 2px rgba(255,127,80,0.1);
+}
+
+/* Adjust form layout */
+.add-product-form {
+    max-width: 1200px; /* Increased width */
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.form-row {
+    display: contents; /* Let grid layout handle the rows */
+}
+
+/* Image upload section spans full width */
+.form-group:has(#product_image) {
+    grid-column: 1 / -1;
+}

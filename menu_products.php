@@ -18,6 +18,7 @@ if (!isset($_SESSION['cart'])) {
     <link rel="stylesheet" href="css/menu-products.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/quantity-modal.css">
+    <link rel="stylesheet" href="css/product-modal.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="js/cart-handler.js" defer></script>
@@ -50,21 +51,22 @@ if (!isset($_SESSION['cart'])) {
             <?php
             $products_query = "SELECT p.*, pc.category_name 
                              FROM products p 
-                             JOIN product_categories pc ON p.category_id = pc.id 
+                             LEFT JOIN product_categories pc ON p.category_id = pc.id 
                              WHERE p.stock > 0 
                              ORDER BY p.name";
             $products_result = mysqli_query($conn, $products_query);
 
             while($product = mysqli_fetch_assoc($products_result)) {
                 ?>
-                <div class="product-card" data-category="<?php echo strtolower($product['category_name']); ?>">
+                <div class="product-card" data-category="<?php echo strtolower($product['category_name']); ?>" data-product-id="<?php echo $product['id']; ?>">
                     <div class="product-image">
                         <img src="uploaded_img/<?php echo $product['image']; ?>" alt="<?php echo $product['name']; ?>">
                     </div>
                     <div class="product-info">
                         <h3><?php echo $product['name']; ?></h3>
                         <p class="category"><?php echo $product['category_name']; ?></p>
-                        <p class="price">₱<?php echo number_format($product['price'], 2); ?></p>
+                        <p class="description" style="display: none;"><?php echo htmlspecialchars($product['description'] ?? ''); ?></p>
+                        <p class="price">₱<?php echo number_format($product['price'] ?? 0, 2); ?></p>
                         <button class="buy-now-btn" data-product-id="<?php echo $product['id']; ?>">
                             Buy Now
                         </button>
@@ -260,5 +262,97 @@ if (!isset($_SESSION['cart'])) {
             }
         });
     </script>
+
+    <!-- Product Detail Modal -->
+    <div id="productDetailModal" class="product-detail-modal">
+        <div class="product-modal-content">
+            <div class="product-modal-header">
+                <h2>Product Details</h2>
+                <button class="modal-close-btn" onclick="closeProductModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="product-modal-body">
+                <img src="" alt="" class="modal-product-image" id="modalProductImage">
+                <div class="modal-product-info">
+                    <h3 class="modal-product-name" id="modalProductName"></h3>
+                    <p class="modal-product-description" id="modalProductDescription"></p>
+                    <div class="modal-product-price" id="modalProductPrice"></div>
+                    <div class="modal-action-buttons">
+                        <button class="modal-add-to-cart" onclick="buyNowFromModal(this)" data-product-id="">
+                            <i class="fas fa-shopping-cart"></i>
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Product Modal Functions
+    function showProductModal(productId, name, description, price, image) {
+        const modal = document.getElementById('productDetailModal');
+        const modalImage = document.getElementById('modalProductImage');
+        const modalName = document.getElementById('modalProductName');
+        const modalDescription = document.getElementById('modalProductDescription');
+        const modalPrice = document.getElementById('modalProductPrice');
+        const buyNowBtn = modal.querySelector('.modal-add-to-cart');
+
+        modalImage.src = 'uploaded_img/' + image;
+        modalImage.alt = name;
+        modalName.textContent = name;
+        modalDescription.textContent = description || 'No description available';
+        modalPrice.textContent = '₱' + parseFloat(price).toFixed(2);
+        buyNowBtn.setAttribute('data-product-id', productId);
+
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductModal() {
+        const modal = document.getElementById('productDetailModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('productDetailModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeProductModal();
+        }
+    });
+
+    // Add click handlers to all product cards
+    document.addEventListener('DOMContentLoaded', function() {
+        const productCards = document.querySelectorAll('.product-card');
+        productCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Don't open modal if clicking the Buy Now button
+                if (!e.target.classList.contains('buy-now-btn') && !e.target.closest('.buy-now-btn')) {
+                    const productId = this.getAttribute('data-product-id');
+                    const name = this.querySelector('h3').textContent;
+                    const description = this.querySelector('.description')?.textContent || 'No description available';
+                    const priceText = this.querySelector('.price').textContent;
+                    const price = parseFloat(priceText.replace('₱', ''));
+                    const image = this.querySelector('img').getAttribute('src').split('/').pop();
+
+                    showProductModal(productId, name, description, price, image);
+                }
+            });
+        });
+    });
+
+    function buyNowFromModal(button) {
+        const productId = button.getAttribute('data-product-id');
+        // Find the original buy now button for this product
+        const originalButton = document.querySelector(`.product-card[data-product-id="${productId}"] .buy-now-btn`);
+        if (originalButton) {
+            originalButton.click(); // Trigger the click event on the original button
+        }
+        closeProductModal();
+    }
+    </script>
+
 </body>
 </html>

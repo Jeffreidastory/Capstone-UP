@@ -1,0 +1,3122 @@
+[28-Oct-2025 21:07:01 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:01 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:01 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:01 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:01 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:01 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:01 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:01 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:01 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:01 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:01 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:01 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:16 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:16 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:16 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:16 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:16 Europe/Berlin] Starting get_sales_data.php request
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:16 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:16 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    DATE(order_time) as date,
+                    SUM(total_price) as daily_sales
+                  FROM orders 
+                  WHERE status = 'completed'
+                  AND order_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                  GROUP BY DATE(order_time)
+                  ORDER BY date ASC
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:16 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:16 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 7 records
+[28-Oct-2025 21:07:16 Europe/Berlin] Executing query: SELECT 
+                    item_name as product,
+                    SUM(total_products) as units_sold
+                  FROM orders 
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY units_sold DESC
+                  LIMIT 5
+[28-Oct-2025 21:07:16 Europe/Berlin] Query successful. Found 5 products
+[28-Oct-2025 21:07:16 Europe/Berlin] PHP Fatal error:  Uncaught TypeError: mysqli_fetch_assoc(): Argument #1 ($result) must be of type mysqli_result, bool given in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php:119
+Stack trace:
+#0 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(119): mysqli_fetch_assoc(false)
+#1 C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php(164): getSalesByCategory()
+#2 {main}
+  thrown in C:\xampp\htdocs\Capstone\kfood_admin\get_sales_data.php on line 119
+[28-Oct-2025 21:14:41 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:14:41 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:05 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:05 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:11 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:11 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:14 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:14 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:28 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:31 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:32 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:34 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:16:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:16:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:20:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:20:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:20:32 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:20:32 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:20:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:20:32 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:20:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:20:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:20:32 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:20:32 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:21:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:21:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:21:38 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:21:38 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:21:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:21:38 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:21:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:21:38 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:21:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:21:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:22:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:22:55 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:37 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:37 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:38 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:38 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:39 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:45 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:45 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:47 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:47 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:48 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:48 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:49 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:49 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:49 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:24:51 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:24:51 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:26:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:26:29 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:27:11 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:27:11 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:27:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:27:34 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:11 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:11 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:17 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:17 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:17 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:17 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:17 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:20 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:20 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:21 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:21 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:21 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:21 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:23 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:23 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:24 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:24 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:24 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:24 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:24 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:26 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:26 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:28 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:28 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:31:29 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:31:29 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:32:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:32:32 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:32:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:32:52 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:33:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:33:56 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:33:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:33:56 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:33:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:33:56 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:33:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:33:56 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:33:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:33:56 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:34:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:34:38 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:34:40 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:34:40 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:34:41 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:34:41 Europe/Berlin] Category query successful. Found 15 categories
+[28-Oct-2025 21:39:57 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:39:57 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:40:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:40:00 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:40:08 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:40:08 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:42:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:42:36 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:42:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:42:49 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:42:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:42:49 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:42:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:42:49 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:42:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:42:49 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:42:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:42:49 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:42:51 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:42:51 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:45:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:45:49 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:45:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:45:49 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:46:06 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:46:06 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:46:06 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:46:06 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:46:06 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:46:06 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:46:06 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:46:06 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:46:06 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:46:06 Europe/Berlin] Category query successful. Found 17 categories
+[28-Oct-2025 21:53:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:02 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:53:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:02 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:53:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:02 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:53:02 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:53:03 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:03 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:53:25 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:25 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:53:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:53:28 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:53:28 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:15 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:15 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:15 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:15 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:15 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:31 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:31 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:31 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:31 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:31 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:33 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:33 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 21:57:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 21:57:36 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:01:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:01:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:01:00 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:01:00 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:01:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:01:00 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:01:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:01:00 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:01:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:01:00 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:01:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:01:02 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:01:13 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:01:13 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:06:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:06:43 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:06:51 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:06:51 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:09:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:09:52 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:09:57 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:09:57 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:16:30 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:16:30 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:16:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:16:55 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:17:09 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:17:09 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:17:30 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:17:30 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:21:29 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:21:29 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:24:11 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:24:11 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:26:27 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:26:27 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:26:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:26:49 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:31:18 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:31:18 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:34:11 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:34:11 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:37:19 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:37:19 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:40:48 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:40:48 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:47:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:47:39 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:51:40 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:51:40 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:51:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:51:43 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 22:58:06 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 22:58:06 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:00:59 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:00:59 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:05:51 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:05:51 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:05:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:05:55 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:09:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:09:39 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:13:57 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:13:57 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:13:59 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:13:59 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:14:01 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:14:01 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:28:01 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:28:01 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:28:04 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:28:04 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:31 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:35 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:35 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:37 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:37 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:37 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:37 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:37 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:37 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:37 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:37 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:38 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:38 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:41 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:41 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:43 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:43 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:46 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:46 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:46 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:46 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:46 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:46 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:46 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:46 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:46 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:46 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:52 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:55 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:29:57 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:29:57 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:33:01 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:33:01 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:36:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:36:15 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:50:12 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:50:12 Europe/Berlin] Category query successful. Found 18 categories
+[28-Oct-2025 23:58:21 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[28-Oct-2025 23:58:21 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:05:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:05:24 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:05:48 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:05:48 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:05:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:05:56 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:06:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:06:28 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:36:50 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:36:50 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:38:05 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:38:05 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:44:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:44:31 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:48:41 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:48:41 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:10 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:10 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:15 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:34 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:34 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:34 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:34 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:34 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 00:54:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 00:54:36 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:18:16 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:18:16 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:18:23 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:18:23 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:22:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:22:34 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:34:09 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:34:09 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:34:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:34:17 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:39:11 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:39:11 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:39:12 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:39:12 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:39:16 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:39:16 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:39:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:39:34 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 02:39:41 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 02:39:41 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 03:07:35 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 03:07:35 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 03:11:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 03:11:00 Europe/Berlin] Category query successful. Found 18 categories
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            [29-Oct-2025 09:33:09 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 09:33:09 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 09:34:23 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 09:34:23 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 09:40:59 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 09:40:59 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 09:44:25 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 09:44:25 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 09:51:05 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 09:51:05 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 09:51:10 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 09:51:10 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 09:57:45 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 09:57:45 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:02:04 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:02:04 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:02:11 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:02:11 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:05:25 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:05:25 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:07:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:07:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:07:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:07:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:07:58 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:07:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:07:58 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:07:58 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:07:58 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:07:58 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:36 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:36 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:36 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:36 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:36 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:43 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:46 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:46 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:09:52 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:09:52 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:12:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:12:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:12:02 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:12:02 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:12:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:12:02 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:12:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:12:02 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:12:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:12:02 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:14:19 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:14:19 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:14:19 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:14:19 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:14:19 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:14:19 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:14:19 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:14:19 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:14:19 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:14:19 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:20:01 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:20:01 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:20:04 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:20:04 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:24:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:24:36 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:54:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:54:43 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 10:55:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 10:55:39 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:01:30 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:01:30 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:02:53 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:02:53 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:03:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:03:02 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:05:45 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:05:45 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:05:49 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:05:49 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:08:27 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:08:27 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:10:23 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:10:23 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:10:30 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:10:30 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:19:33 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:19:33 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:19:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:19:56 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:20:01 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:20:01 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:24:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:24:17 Europe/Berlin] Category query successful. Found 18 categories
+[29-Oct-2025 11:27:06 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:27:06 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 11:27:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:27:32 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 11:27:41 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 11:27:41 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:03:18 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:03:18 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:08:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:08:58 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:09:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:09:39 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:12:27 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:12:27 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:13:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:13:17 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:15:50 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:15:50 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:16:21 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:16:21 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:16:47 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:16:48 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:25:40 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:25:40 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:25:53 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:25:53 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:25:57 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:25:57 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:33:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:33:43 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:33:46 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:33:46 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:38:53 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:38:53 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:41:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:41:00 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:41:09 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:41:09 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:41:27 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:41:27 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:45:59 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:45:59 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:46:08 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:46:08 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 12:46:12 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 12:46:12 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:07:31 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:07:31 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:07:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:07:36 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:11:44 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:11:44 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:11:59 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:11:59 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:12:03 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:12:03 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:17:01 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:17:01 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:28:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:28:43 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:29:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:29:24 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:29:42 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:29:42 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:29:45 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:29:45 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:35:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:35:28 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:35:43 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:35:43 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:35:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:35:55 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:40:03 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:40:03 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:42:33 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:42:33 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:45:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:45:28 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:46:24 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:46:24 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:46:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:46:52 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:46:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:46:55 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:54:20 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:54:20 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 13:58:35 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 13:58:35 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:04:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:04:00 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:04:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:04:52 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:05:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:05:02 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:05:04 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:05:04 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:08:50 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:08:50 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:10:20 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:10:20 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:10:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:10:39 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:10:42 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:10:42 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:13:13 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:13:13 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:13:54 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:13:55 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:14:12 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:14:12 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:14:16 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:14:16 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:21:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:21:28 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:23:20 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:23:20 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:23:40 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:23:40 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:23:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:23:55 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:24:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:24:02 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:28:23 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:28:23 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:32:12 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:32:12 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:32:25 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:32:25 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:32:28 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:32:28 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:32:33 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:32:33 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:49:07 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:49:07 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:49:29 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:49:29 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:53:15 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:53:15 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:53:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:53:39 Europe/Berlin] Category query successful. Found 15 categories
+[29-Oct-2025 14:59:34 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[29-Oct-2025 14:59:34 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:04:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:04:02 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:13:08 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:13:08 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:40:59 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:40:59 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:41:05 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:41:05 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:45:35 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:45:35 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:46:23 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:46:23 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:49:51 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:49:51 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:52:56 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:52:56 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:53:25 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:53:25 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:54:55 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:54:55 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 18:56:02 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 18:56:02 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:04:04 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:04:04 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:04:16 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:04:16 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:09:32 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:09:32 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:09:37 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:09:37 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:10:03 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:10:03 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:10:16 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:10:16 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:44:19 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:44:19 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:44:35 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:44:35 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:44:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:44:40 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:49:20 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:49:20 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:49:33 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:49:33 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:49:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:49:37 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:53:29 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:53:30 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:53:52 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:53:52 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 19:53:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 19:53:58 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:01:04 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:01:04 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:01:27 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:01:27 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:04:57 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:04:57 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:05:00 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:05:00 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:06:09 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:06:09 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:06:58 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:06:58 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:07:03 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:07:03 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:12:39 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:12:39 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:13:01 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:13:01 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:19:47 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:19:47 Europe/Berlin] Category query successful. Found 15 categories
+[31-Oct-2025 20:22:05 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[31-Oct-2025 20:22:05 Europe/Berlin] Category query successful. Found 15 categories
+[01-Nov-2025 14:23:42 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[01-Nov-2025 14:23:42 Europe/Berlin] Category query successful. Found 15 categories
+[01-Nov-2025 14:29:29 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[01-Nov-2025 14:29:29 Europe/Berlin] Category query successful. Found 15 categories
+[01-Nov-2025 14:41:04 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[01-Nov-2025 14:41:04 Europe/Berlin] Category query successful. Found 15 categories
+[01-Nov-2025 14:50:05 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[01-Nov-2025 14:50:05 Europe/Berlin] Category query successful. Found 15 categories
+[01-Nov-2025 15:18:17 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[01-Nov-2025 15:18:17 Europe/Berlin] Category query successful. Found 15 categories
+[01-Nov-2025 15:20:36 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[01-Nov-2025 15:20:36 Europe/Berlin] Category query successful. Found 15 categories
+[01-Nov-2025 15:21:50 Europe/Berlin] Executing category query: SELECT 
+                    item_name as category,
+                    COUNT(*) as sales_count
+                  FROM orders
+                  WHERE status = 'completed'
+                  GROUP BY item_name
+                  ORDER BY sales_count DESC
+[01-Nov-2025 15:21:50 Europe/Berlin] Category query successful. Found 15 categories

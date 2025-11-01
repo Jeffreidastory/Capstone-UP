@@ -1,0 +1,369 @@
+<?php
+// Ensure clean output
+ob_start();
+
+// Set error reporting
+error_reporting(E_ALL);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
+error_log("=== Starting Restock Process ===");
+
+require_once 'connect.php';
+
+// Set JSON header
+header('Content-Type: application/json; charset=utf-8');
+
+try {
+    // Validate request method
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        throw new Exception('Invalid request method');
+    }
+
+try {
+    // Validate request method
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        throw new Exception('Invalid request method');
+    }
+
+    // Check if this is a sync request
+    if (isset($_POST['action']) && $_POST['action'] === 'sync_products') {
+        if (syncProductsFromRestocking($conn)) {
+            sendJsonResponse(true, 'Products table successfully synchronized with restocking data');
+        }
+        exit;
+    }
+
+    // Get and validate POST data
+    $product_id = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
+    if (!$product_id) {
+        throw new Exception('Invalid product ID');
+    }
+
+    $restock_quantity = filter_input(INPUT_POST, 'restock_quantity', FILTER_VALIDATE_FLOAT);
+    if (!$restock_quantity || $restock_quantity <= 0) {
+        throw new Exception('Invalid restock quantity');
+    }
+
+    $cost_per_unit = filter_input(INPUT_POST, 'cost_per_unit', FILTER_VALIDATE_FLOAT);
+    if (!$cost_per_unit || $cost_per_unit <= 0) {
+        throw new Exception('Invalid cost per unit');
+    }
+
+    $expiration_date = filter_input(INPUT_POST, 'expiration_date', FILTER_SANITIZE_STRING);
+    if (!$expiration_date || !strtotime($expiration_date)) {
+        throw new Exception('Invalid expiration date');
+    }
+
+    // Validate expiration date is at least 90 days in the future
+    $exp_timestamp = strtotime($expiration_date);
+    $min_timestamp = strtotime('+90 days');
+    if ($exp_timestamp < $min_timestamp) {
+        throw new Exception('Expiration date must be at least 90 days from today');
+    }
+
+    // Start transaction
+    $conn->begin_transaction();
+    
+    // Enable detailed error logging
+    error_log("=== Starting Restock Process ===");
+    error_log("Product ID: " . $product_id);
+    error_log("Restock Quantity: " . $restock_quantity);
+    error_log("Cost per Unit: " . $cost_per_unit);
+    error_log("Expiration Date: " . $expiration_date);
+
+    // Get product details and calculate total stock
+    $stmt = $conn->prepare("
+        SELECT 
+            np.product_name,
+            np.markup_value,
+            np.category_id,
+            np.unit_measurement,
+            np.image,
+            COALESCE((
+                SELECT SUM(r.restock_quantity) 
+                FROM restocking r 
+                WHERE r.product_name = np.product_name
+            ), 0) as total_stock
+        FROM new_products np 
+        WHERE np.id = ?
+    ");
+    $stmt->bind_param("i", $product_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $product = $result->fetch_assoc();
+    
+    if (!$product) {
+        throw new Exception("Product not found");
+    }
+
+    // Calculate final price and total stock
+    $markup_value = floatval($product['markup_value']);
+    $final_price = $cost_per_unit + $markup_value;
+    $total_stock = ($product['total_stock'] ?? 0) + $restock_quantity;
+
+    // Insert restock record
+    $insert = $conn->prepare("
+        INSERT INTO restocking (
+            product_id, 
+            product_name, 
+            restock_quantity, 
+            current_stock,
+            cost_per_unit, 
+            final_price, 
+            expiration_date,
+            status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'completed')
+    ");
+
+    $insert->bind_param(
+        "isddddss", 
+        $product_id,
+        $product['product_name'],
+        $restock_quantity,
+        $restock_quantity,
+        $cost_per_unit,
+        $final_price,
+        $expiration_date
+    );
+
+    if (!$insert->execute()) {
+        throw new Exception("Error inserting restock record: " . $insert->error);
+    }
+
+    // Calculate total current stock from all valid restock records
+    $total_stock_stmt = $conn->prepare("
+        SELECT 
+            r.product_id,
+            np.product_name,
+            np.category_name,
+            np.category_id,
+            np.unit_measurement,
+            np.image,
+            r.final_price,
+            COALESCE(SUM(r.current_stock), 0) as total_stock
+        FROM restocking r
+        JOIN new_products np ON r.product_id = np.id
+        WHERE r.product_id = ?
+        AND r.status = 'completed'
+        AND STR_TO_DATE(r.expiration_date, '%Y-%m-%d') >= CURDATE()
+        GROUP BY 
+            r.product_id, 
+            np.product_name,
+            np.category_name,
+            np.category_id,
+            np.unit_measurement,
+            np.image,
+            r.final_price
+    ");
+    
+    $total_stock_stmt->bind_param("i", $product_id);
+    $total_stock_stmt->execute();
+    $stock_data = $total_stock_stmt->get_result()->fetch_assoc();
+    
+    if (!$stock_data) {
+        throw new Exception("Could not retrieve product stock data");
+    }
+    
+    $total_stock = $stock_data['total_stock'];
+    
+    // Immediately insert/update the products table
+    $stock_status = ($total_stock <= 10) ? 'low-stock' : 'sufficient';
+    
+    $upsert_products = $conn->prepare("
+        INSERT INTO products (
+            name, 
+            category, 
+            category_id,
+            price, 
+            stock, 
+            image,
+            uom, 
+            stock_status,
+            last_updated,
+            movement_category
+        ) VALUES (
+            ?, ?, ?, ?, ?, ?, ?, ?, NOW(), 'new'
+        ) ON DUPLICATE KEY UPDATE
+            category = VALUES(category),
+            category_id = VALUES(category_id),
+            price = VALUES(price),
+            stock = VALUES(stock),
+            image = VALUES(image),
+            uom = VALUES(uom),
+            stock_status = VALUES(stock_status),
+            last_updated = NOW()
+    ");
+    
+    $upsert_products->bind_param("ssiidsss",
+        $stock_data['product_name'],
+        $stock_data['category_name'],
+        $stock_data['category_id'],
+        $stock_data['final_price'],
+        $stock_data['total_stock'],
+        $stock_data['image'],
+        $stock_data['unit_measurement'],
+        $stock_status
+    );
+    
+    if (!$upsert_products->execute()) {
+        throw new Exception("Error updating products table: " . $upsert_products->error);
+    }
+    
+    error_log("Product successfully added/updated in products table: " . $stock_data['product_name']);
+
+    // Check if product exists in products table
+    $check_product = $conn->prepare("SELECT id FROM products WHERE name = ?");
+    $check_product->bind_param("s", $product['product_name']);
+    $check_product->execute();
+    $exists = $check_product->get_result()->num_rows > 0;
+
+    // Get category name from new_products
+    $cat_stmt = $conn->prepare("SELECT category_name FROM new_products WHERE id = ?");
+    $cat_stmt->bind_param("i", $product_id);
+    $cat_stmt->execute();
+    $cat_result = $cat_stmt->get_result();
+    $category_data = $cat_result->fetch_assoc();
+    $category_name = $category_data['category_name'];
+    
+    error_log("Category Name: " . $category_name);
+    
+    $stock_status = ($total_stock <= 10) ? 'low-stock' : 'normal';
+    
+    // Use INSERT ... ON DUPLICATE KEY UPDATE to handle both insert and update cases
+    $upsert_sql = "
+        INSERT INTO products (
+            name, category, category_id, 
+            price, stock, image, 
+            uom, stock_status,
+            last_updated,
+            movement_category
+        ) VALUES (
+            ?, ?, ?,
+            ?, ?, ?,
+            ?, ?,
+            NOW(),
+            'new'
+        ) ON DUPLICATE KEY UPDATE
+            category = VALUES(category),
+            category_id = VALUES(category_id),
+            price = VALUES(price),
+            stock = VALUES(stock),
+            image = VALUES(image),
+            uom = VALUES(uom),
+            stock_status = VALUES(stock_status),
+            last_updated = NOW()
+    ";
+    
+    $upsert_stmt = $conn->prepare($upsert_sql);
+    if (!$upsert_stmt) {
+        throw new Exception("Error preparing upsert statement: " . $conn->error);
+    }
+    
+    // Bind parameters for both insert and update
+    $upsert_stmt->bind_param("ssiidsss", 
+        $product['product_name'],    // string (s)
+        $category_name,             // string (s)
+        $product['category_id'],    // integer (i)
+        $final_price,               // double (d)
+        $total_stock,               // double (d)
+        $product['image'],          // string (s)
+        $product['unit_measurement'], // string (s)
+        $stock_status               // string (s)
+    );
+    
+    // Execute and check for errors
+    if (!$upsert_stmt->execute()) {
+        throw new Exception("Error executing upsert: " . $upsert_stmt->error . " SQL State: " . $upsert_stmt->sqlstate);
+    }
+    
+    error_log("Successfully upserted product with name: " . $product['product_name']);
+    
+    // Update variable for consistency with rest of the code
+    $update_products = $upsert_stmt;
+
+    if (!$update_products->execute()) {
+        throw new Exception("Error updating products table: " . $update_products->error);
+    }
+    
+    error_log("Successfully updated/inserted product in products table");
+
+    // Calculate total quantity from all valid restock records
+    $total_quantity_stmt = $conn->prepare("
+        SELECT COALESCE(SUM(current_stock), 0) as total_quantity
+        FROM restocking
+        WHERE product_id = ?
+        AND status = 'completed'
+        AND STR_TO_DATE(expiration_date, '%Y-%m-%d') >= CURDATE()
+    ");
+    
+    $total_quantity_stmt->bind_param("i", $product_id);
+    $total_quantity_stmt->execute();
+    $total_quantity_result = $total_quantity_stmt->get_result();
+    $total_quantity = $total_quantity_result->fetch_assoc()['total_quantity'];
+    
+    error_log("Total Quantity from all restock records: " . $total_quantity);
+
+    // Update new_products table with latest total stock
+    $update_new_products = $conn->prepare("
+        UPDATE new_products 
+        SET quantity = (
+                SELECT COALESCE(SUM(restock_quantity), 0)
+                FROM restocking
+                WHERE product_name = ?
+            ),
+            final_price = ?,
+            updated_at = NOW()
+        WHERE id = ?
+    ");
+
+    $update_new_products->bind_param("sdi",
+        $product['product_name'],
+        $final_price,
+        $product_id
+    );
+
+    if (!$update_new_products->execute()) {
+        throw new Exception("Error updating new_products table: " . $update_new_products->error);
+    }
+
+    // Commit transaction
+    $conn->commit();
+
+    $response = [
+        'success' => true,
+        'message' => 'Restock successful',
+        'data' => [
+            'product_name' => $product['product_name'],
+            'new_quantity' => $new_quantity,
+            'added_quantity' => $restock_quantity,
+            'final_price' => $final_price,
+            'cost_per_unit' => $cost_per_unit
+        ]
+    ];
+
+} catch (Exception $e) {
+    if ($conn && $conn->ping()) {
+        $conn->rollback();
+    }
+    
+    error_log("Error in process_restock.php: " . $e->getMessage());
+    error_log("Stack trace: " . $e->getTraceAsString());
+    
+    $response = [
+        'success' => false,
+        'message' => $e->getMessage()
+    ];
+
+} finally {
+    // Close database connection
+    if (isset($conn) && $conn->ping()) {
+        $conn->close();
+    }
+
+    // Clear any previous output
+    if (ob_get_length()) ob_clean();
+
+    // Send JSON response
+    echo json_encode($response);
+}
+?>
