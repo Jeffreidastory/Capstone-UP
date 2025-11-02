@@ -1,0 +1,153 @@
+/* Container styles */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    color: #ffffff;
+    font-size: 24px;
+    margin: 0;
+}
+
+/* Outer fixed container */
+.stock-records-outer {
+    height: 520px; /* Fixed height for exactly 2 rows */
+    background: #1e2330;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* Inner scrollable container */
+.stock-records-container {
+    height: 100%;
+    overflow-y: auto;
+    position: relative;
+}
+
+/* Grid layout */
+.stock-records-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); /* Exactly 4 columns */
+    gap: 20px;
+    padding-right: 10px; /* Space for scrollbar */
+}
+
+/* Card styling */
+.stock-record-card {
+    background: #1e2330;
+    border: 1px solid #2d3546;
+    border-radius: 8px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 220px; /* Fixed height for cards */
+    transition: transform 0.2s ease;
+    color: #ffffff;
+}
+
+.stock-record-card:hover {
+    transform: translateY(-2px);
+    background-color: #2a3040;
+}
+
+/* Card elements */
+.stock-record-date {
+    color: #8b92a5;
+    font-size: 0.9rem;
+}
+
+.stock-record-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+}
+
+.stock-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-label {
+    color: #8b92a5;
+}
+
+.info-value {
+    color: #ffffff;
+}
+
+.final-price {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #2d3546;
+}
+
+.price-label {
+    color: #8b92a5;
+    margin-bottom: 0.25rem;
+}
+
+.price-value {
+    color: #ffffff;
+    font-size: 1.1rem;
+}
+
+.expiration-date {
+    margin-top: auto;
+    color: #ff4d4f;
+    font-size: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #2d3546;
+}
+
+/* Custom scrollbar */
+.stock-records-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.stock-records-container::-webkit-scrollbar-track {
+    background: #1a1f2e;
+    border-radius: 4px;
+}
+
+.stock-records-container::-webkit-scrollbar-thumb {
+    background: #2d3546;
+    border-radius: 4px;
+}
+
+.stock-records-container::-webkit-scrollbar-thumb:hover {
+    background: #3d4659;
+}
+
+/* Button styling */
+.btn-primary {
+    background-color: #3d4659;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #4d5669;
+}

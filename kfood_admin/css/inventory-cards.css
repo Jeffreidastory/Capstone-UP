@@ -1,0 +1,110 @@
+/* Inventory Cards Styles */
+.inventory-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+    margin: 0 auto;
+    max-width: 1600px;
+}
+
+.inventory-card {
+    background: #1e2029;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: visible;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    height: 100px;
+    max-height: 100px;
+}
+
+.inventory-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.25rem;
+    background: rgba(255, 127, 80, 0.15);
+    color: #FF7F50;
+    flex-shrink: 0;
+}
+
+.inventory-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.inventory-info h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.inventory-info p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.875rem;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Status indicators */
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    padding-left: 0.75rem;
+    position: absolute;
+    right: 1.25rem;
+    top: 1.25rem;
+}
+
+.status-indicator.sufficient {
+    color: #4CAF50;
+}
+
+.status-indicator.warning {
+    color: #ff9800;
+}
+
+.status-indicator.critical {
+    color: #f44336;
+}
+
+/* Hover effect */
+.inventory-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 127, 80, 0.3);
+}
+
+/* Dark theme specific styles */
+[data-theme="dark"] .inventory-card {
+    background: #1e2029;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .inventory-info h3 {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .inventory-info p {
+    color: rgba(255, 255, 255, 0.7);
+}

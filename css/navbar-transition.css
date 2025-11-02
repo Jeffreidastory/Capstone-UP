@@ -1,0 +1,62 @@
+/* Navbar Transition Styles */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: transparent;
+  border: none;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.navbar.outside-hero {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0.8)
+  );
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.05),
+    0 0 20px rgba(255, 255, 255, 0.1) inset;
+}
+
+/* Fade in nav elements when outside hero */
+.navbar .nav-container {
+  opacity: 0.6;
+  transition: opacity 0.4s ease;
+}
+
+.navbar.outside-hero .nav-container {
+  opacity: 1;
+}
+
+/* Button states within hero section */
+.navbar:not(.outside-hero) .cart-button,
+.navbar:not(.outside-hero) .my-orders-button,
+.navbar:not(.outside-hero) .user-button {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+/* Logo visibility enhancement */
+.navbar .logo a {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.navbar:not(.outside-hero) .logo a {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Navigation links in hero section */
+.navbar:not(.outside-hero) .nav-link {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.navbar:not(.outside-hero) .nav-link:hover {
+  color: #ffffff;
+}
