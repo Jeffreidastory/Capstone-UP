@@ -34,14 +34,28 @@ function showPaymentVerification(orderId) {
     document.body.style.cursor = 'wait';
     
     // Fetch payment details
-    fetch(`get_payment_details.php?order_id=${orderId}`)
+    fetch(`../get_payment_details.php?order_id=${orderId}`)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
                 document.getElementById('orderId').textContent = `#${String(orderId).padStart(5, '0')}`;
                 document.getElementById('refNumber').textContent = data.reference_number;
                 document.getElementById('totalAmount').textContent = `₱${parseFloat(data.total_amount || 0).toFixed(2)}`;
-                document.getElementById('paymentScreenshot').src = data.screenshot_url;
+                const screenshotImg = document.getElementById('paymentScreenshot');
+                if (data.screenshot_url) {
+                    // Log for debugging
+                    console.log('Payment details:', data.debug_info);
+                    screenshotImg.src = '../' + data.screenshot_url;
+                    screenshotImg.style.display = 'block';
+                    
+                    // Add error handler for image loading
+                    screenshotImg.onerror = function() {
+                        console.error('Failed to load image:', screenshotImg.src);
+                        this.style.display = 'none';
+                    };
+                } else {
+                    screenshotImg.style.display = 'none';
+                }
                 
                 // Show the modal
                 modal.style.display = 'block';

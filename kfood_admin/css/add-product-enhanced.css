@@ -1,0 +1,104 @@
+/* Enhanced Add Product Form Layout */
+.add-product-form {
+    width: 100%;
+    max-width: 1200px; /* Increased from default width */
+    margin: 0 auto;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+[data-theme="dark"] .add-product-form {
+    background: #2a2d3a;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* Two columns layout */
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* Make description field full width */
+.form-group.description-group {
+    grid-column: 1 / -1; /* Span full width */
+}
+
+.form-group.description-group textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .form-group.description-group textarea {
+    background: #32364a;
+    border-color: #454b60;
+    color: #ffffff;
+}
+
+.form-group.description-group textarea:focus {
+    outline: none;
+    border-color: #FF7F50;
+    box-shadow: 0 0 0 2px rgba(255, 127, 80, 0.1);
+}
+
+/* Other form groups take half width */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #333;
+}
+
+[data-theme="dark"] .form-group label {
+    color: #ffffff;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select {
+    background: #32364a;
+    border-color: #454b60;
+    color: #ffffff;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #FF7F50;
+    box-shadow: 0 0 0 2px rgba(255, 127, 80, 0.1);
+}
+
+/* Image upload section takes full width */
+.form-group.image-group {
+    grid-column: 1 / -1;
+}
+
+/* Submit button area */
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 1rem;
+}

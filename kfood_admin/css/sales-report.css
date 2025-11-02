@@ -1,0 +1,246 @@
+.sales-report-container {
+    padding: 2rem;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .sales-report-container {
+    background: #2a2d3a;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .report-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.report-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+[data-theme="dark"] .report-title {
+    color: #ffffff;
+}
+
+.report-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.date-filter {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.date-filter select, .date-filter input {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+[data-theme="dark"] .date-filter select,
+[data-theme="dark"] .date-filter input {
+    background: #32364a;
+    border-color: #454b60;
+    color: #ffffff;
+}
+
+.export-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.export-btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background: #FF7F50;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.export-btn:hover {
+    background: #ff6b3d;
+    transform: translateY(-2px);
+}
+
+/* Sales Stats Cards */
+.sales-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.sales-stat-card {
+    background: #ffffff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+[data-theme="dark"] .sales-stat-card {
+    background: #32364a;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.sales-stat-title {
+    font-size: 0.875rem;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+[data-theme="dark"] .sales-stat-title {
+    color: #b0b0b0;
+}
+
+.sales-stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+[data-theme="dark"] .sales-stat-value {
+    color: #ffffff;
+}
+
+/* Charts Grid */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chart-container {
+    background: #ffffff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] .chart-container {
+    background: #32364a;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Sales Table */
+.sales-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 2rem;
+}
+
+.sales-table th {
+    background: #f8f9fa;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #e9ecef;
+}
+
+[data-theme="dark"] .sales-table th {
+    background: #32364a;
+    color: #ffffff;
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.sales-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e9ecef;
+    color: #666;
+}
+
+[data-theme="dark"] .sales-table td {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: #b0b0b0;
+}
+
+.sales-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+[data-theme="dark"] .sales-table tbody tr:hover {
+    background: #3a3f55;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.status-completed {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4CAF50;
+}
+
+.status-delivered {
+    background: rgba(33, 150, 243, 0.1);
+    color: #2196F3;
+}
+
+/* Filters Section */
+.filters-section {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-group label {
+    color: #666;
+    font-size: 0.875rem;
+}
+
+[data-theme="dark"] .filter-group label {
+    color: #b0b0b0;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+[data-theme="dark"] .filter-group select,
+[data-theme="dark"] .filter-group input {
+    background: #32364a;
+    border-color: #454b60;
+    color: #ffffff;
+}

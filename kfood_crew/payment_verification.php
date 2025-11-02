@@ -156,23 +156,41 @@ if (!isset($_SESSION['crew_id'])) {
 <script>
 // Function to show payment verification modal
 function showPaymentVerification(orderId) {
+    // Show loading state
+    document.getElementById('paymentVerificationModal').style.display = 'block';
+    document.getElementById('orderIdDisplay').textContent = 'Loading...';
+    document.getElementById('customerName').textContent = 'Loading...';
+    document.getElementById('paymentAmount').textContent = '0.00';
+    document.getElementById('referenceNumber').textContent = 'Loading...';
+    document.getElementById('paymentProofImage').src = '';
+
     // Fetch payment details
     fetch(`get_payment_details.php?order_id=${orderId}`)
         .then(response => response.json())
         .then(data => {
-            if (data.success) {
+            if (data.success && data.payment) {
                 const payment = data.payment;
-                document.getElementById('orderIdDisplay').textContent = orderId;
-                document.getElementById('customerName').textContent = payment.customer_name;
+                document.getElementById('orderIdDisplay').textContent = payment.order_id;
+                document.getElementById('customerName').textContent = payment.customer_name || 'N/A';
                 document.getElementById('paymentAmount').textContent = parseFloat(payment.total_price).toFixed(2);
-                document.getElementById('referenceNumber').textContent = payment.reference_number;
-                document.getElementById('paymentProofImage').src = '../uploaded_img/payment_proofs/' + payment.payment_proof;
-                document.getElementById('paymentVerificationModal').style.display = 'block';
+                document.getElementById('referenceNumber').textContent = payment.reference_number || 'N/A';
+                
+                // Only set image source if payment proof exists
+                if (payment.payment_proof) {
+                    document.getElementById('paymentProofImage').src = '../uploaded_img/payment_proofs/' + payment.payment_proof;
+                } else {
+                    document.getElementById('paymentProofImage').src = '../images/no-image.png';
+                }
             } else {
-                alert('Error loading payment details: ' + data.message);
+                alert(data.message || 'Failed to load payment details');
+                document.getElementById('paymentVerificationModal').style.display = 'none';
             }
         })
-        .catch(error => console.error('Error:', error));
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while loading payment details. Please try again.');
+            document.getElementById('paymentVerificationModal').style.display = 'none';
+        });
 }
 
 // Function to verify payment

@@ -108,8 +108,11 @@ try {
     // Always set initial status to 'pending'
     $status = 'pending';
 
-    // Insert into orders table with user_id, address, payment method, and item names
-    $stmt = $conn->prepare("INSERT INTO orders (user_id, name, address, method, total_products, total_price, status, order_time, item_name, delivery_instructions) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?)");
+    // First, ensure auto-increment is properly set
+    $conn->query("ALTER TABLE orders MODIFY id INT NOT NULL AUTO_INCREMENT");
+
+    // Insert into orders table with auto-incrementing ID
+    $stmt = $conn->prepare("INSERT INTO orders (user_id, name, address, method, total_products, total_price, status, order_time, updated_at, item_name, delivery_instructions) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?, ?)");
     $fullName = $user['FirstName'] . ' ' . $user['LastName'];
     $deliveryInstructions = isset($data['deliveryInstructions']) ? $data['deliveryInstructions'] : '';
     $stmt->bind_param("isssidsss", $userId, $fullName, $deliveryAddress['full_address'], $data['paymentMethod'], $totalProducts, $totalPrice, $status, $itemNameString, $deliveryInstructions);
@@ -119,6 +122,21 @@ try {
     }
     
     $orderId = $stmt->insert_id;
+    
+    if (!$orderId) {
+        throw new Exception("Failed to generate order ID");
+    }
+    
+    // Verify the order was created with the correct ID
+    $verifyStmt = $conn->prepare("SELECT id FROM orders WHERE id = ?");
+    $verifyStmt->bind_param("i", $orderId);
+    $verifyStmt->execute();
+    $verifyResult = $verifyStmt->get_result();
+    
+    if (!$verifyResult->fetch_assoc()) {
+        throw new Exception("Order verification failed: Order ID not found");
+    }
+    $verifyStmt->close();
 
     // Handle GCash payment if selected
     if ($data['paymentMethod'] === 'gcash') {
@@ -174,11 +192,13 @@ try {
         // Insert payment record
         $stmtPayment = $conn->prepare("INSERT INTO payment_records (
             order_id, 
+            e_wallet,
             reference_number, 
             payment_proof, 
             payment_status
         ) VALUES (
             ?, 
+            'GCash',
             ?, 
             ?, 
             'pending_verification'

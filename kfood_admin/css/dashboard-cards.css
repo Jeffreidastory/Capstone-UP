@@ -1,0 +1,113 @@
+/* Dashboard Cards Styles */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+    margin: 0 auto;
+    max-width: 1600px;
+}
+
+.stat-card {
+    background: #1e2029;
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    min-height: 140px;
+    max-height: 140px;
+}
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1.25rem;
+    font-size: 1.5rem;
+    background: rgba(255, 127, 80, 0.15);
+    color: #FF7F50;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.stat-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+    padding-right: 3rem;
+}
+
+.stat-info h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+}
+
+.stat-info p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8125rem;
+    margin: 0;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.stat-trend {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+    position: absolute;
+    right: 1.25rem;
+    top: 1.25rem;
+    font-weight: 500;
+}
+
+.stat-trend.positive {
+    color: #4CAF50;
+    background: rgba(76, 175, 80, 0.1);
+}
+
+.stat-trend.negative {
+    color: #f44336;
+    background: rgba(244, 67, 54, 0.1);
+}
+
+/* Hover effect */
+.stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 127, 80, 0.3);
+}
+
+/* Dark theme specific styles */
+[data-theme="dark"] .stat-card {
+    background: #1e2029;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .stat-info h3 {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .stat-info p {
+    color: rgba(255, 255, 255, 0.7);
+}

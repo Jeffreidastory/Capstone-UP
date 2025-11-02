@@ -9,7 +9,8 @@ function updatePageHeader(sectionId) {
         'restocking': { icon: 'fas fa-box-open', text: 'Products' },
         'inventory': { icon: 'fas fa-boxes', text: 'Inventory' },
         'reports': { icon: 'fas fa-chart-line', text: 'Sales Report' },
-        'orders': { icon: 'fas fa-shopping-basket', text: 'Orders' }
+        'orders': { icon: 'fas fa-shopping-basket', text: 'Orders' },
+        'sales-report': { icon: 'fas fa-chart-bar', text: 'Sales Report' }
     };
 
     const sectionInfo = titleMap[sectionId] || { icon: 'fas fa-question', text: 'Unknown Section' };
@@ -25,6 +26,9 @@ function updatePageHeader(sectionId) {
 
 // Update showSection function to use the header manager
 window.showSection = function(sectionId) {
+    // Normalize section ID
+    const normalizedSectionId = sectionId.replace(/^sales-/, '').replace(/-section$/, '');
+    
     // Remove active class from all sections and menu items
     document.querySelectorAll('.content-section').forEach(section => {
         section.classList.remove('active');
@@ -36,7 +40,8 @@ window.showSection = function(sectionId) {
     });
     
     // Add active class to clicked menu item
-    const menuItem = document.getElementById(`${sectionId}-item`);
+    const menuItem = document.getElementById(`${sectionId}-item`) || 
+                    document.getElementById(`${normalizedSectionId}-item`);
     if (menuItem) {
         menuItem.classList.add('active');
     }
@@ -45,14 +50,15 @@ window.showSection = function(sectionId) {
     const fullSectionId = sectionId.endsWith('-section') ? sectionId : `${sectionId}-section`;
     
     // Show the selected section
-    const sectionToShow = document.getElementById(fullSectionId);
+    const sectionToShow = document.getElementById(fullSectionId) || 
+                         document.getElementById(`${normalizedSectionId}-section`);
     if (sectionToShow) {
         sectionToShow.classList.add('active');
         sectionToShow.style.display = 'block';
     }
     
-    // Update the page header
-    updatePageHeader(sectionId);
+    // Update the page header (use normalized ID for title lookup)
+    updatePageHeader(sectionId.includes('sales-report') ? 'sales-report' : normalizedSectionId);
     
     // Update URL without reloading
     const newUrl = window.location.pathname + '?section=' + sectionId;

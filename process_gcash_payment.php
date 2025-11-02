@@ -78,14 +78,34 @@ try {
     error_log("File uploaded successfully to: " . $targetPath);
 
     // Insert payment record into payment_records table
-    $stmt = $conn->prepare("INSERT INTO payment_records (order_id, e_wallet, reference_number, payment_proof, payment_status, created_at, updated_at) 
-                           VALUES (?, 'GCash', ?, ?, 'pending_verification', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
+    $stmt = $conn->prepare("INSERT INTO payment_records (
+        order_id, 
+        e_wallet, 
+        reference_number, 
+        payment_proof, 
+        payment_status, 
+        created_at, 
+        updated_at
+    ) VALUES (
+        ?, 
+        'GCash', 
+        ?, 
+        ?, 
+        'pending_verification', 
+        CURRENT_TIMESTAMP, 
+        CURRENT_TIMESTAMP
+    ) ON DUPLICATE KEY UPDATE
+        e_wallet = 'GCash',
+        reference_number = ?,
+        payment_proof = ?,
+        payment_status = 'pending_verification',
+        updated_at = CURRENT_TIMESTAMP");
     
     if (!$stmt) {
         throw new Exception('Prepare failed: ' . $conn->error);
     }
     
-    $stmt->bind_param("iss", $orderId, $referenceNumber, $filename);
+    $stmt->bind_param("issss", $orderId, $referenceNumber, $filename, $referenceNumber, $filename);
     
     if (!$stmt->execute()) {
         throw new Exception('Failed to save payment record: ' . $stmt->error);

@@ -20,9 +20,11 @@ $fast_moving_count = mysqli_num_rows($fast_moving);
 ?>
 
 <!-- Include required CSS and JS -->
-<link rel="stylesheet" href="css/movement-badges.css">
-<link rel="stylesheet" href="css/stock-status.css">
-<script src="js/inventory.js" defer></script>
+<link rel="stylesheet" href="../css/movement-badges.css">
+<link rel="stylesheet" href="../css/stock-status.css">
+<link rel="stylesheet" href="../css/restock-modal.css">
+<script src="../js/inventory.js" defer></script>
+<script src="../js/restock-simple.js" defer></script>
 
 <!-- Inventory Section -->
 <section id="inventory-section" class="content-section hidden">
@@ -93,8 +95,26 @@ $fast_moving_count = mysqli_num_rows($fast_moving);
                     $slow_moving_count = $stats['slow'];    // Should be 1 (Pastil)
                     $non_moving_count = $stats['non'];      // Should be 3 (rest of products)
                     
-                    // Get products with their movement categories
-                    $products_query = mysqli_query($conn, "SELECT * FROM products ORDER BY name");
+                    // Get products with their latest information
+                    $products_query = mysqli_query($conn, "
+                        SELECT 
+                            p.*,
+                            np.unit_measurement as uom,
+                            CASE 
+                                WHEN p.stock <= 5 THEN 'Critical Stock'
+                                ELSE 'Sufficient'
+                            END as computed_status,
+                            (
+                                SELECT COUNT(*) 
+                                FROM orders o 
+                                JOIN order_items oi ON o.id = oi.order_id 
+                                WHERE oi.product_id = p.id 
+                                AND o.order_date >= DATE_SUB(CURRENT_DATE, INTERVAL 30 DAY)
+                            ) as monthly_orders
+                        FROM products p
+                        LEFT JOIN new_products np ON p.id = np.id
+                        ORDER BY p.name
+                    ");
                     
                     // Initialize counters
                     $total_products = 0;
@@ -215,16 +235,21 @@ $fast_moving_count = mysqli_num_rows($fast_moving);
                             }
                         }
                         ?>
-                        <tr class="<?php echo $stock_status; ?>" data-movement="<?php echo $product_movement ? $product_movement['category'] : 'non-moving'; ?>">
+                        <tr class="clickable-row <?php echo $stock_status; ?>" 
+                            data-movement="<?php echo $product_movement ? $product_movement['category'] : 'non-moving'; ?>"
+                            data-id="<?php echo $row['id']; ?>">
                             <td><img src="../uploaded_img/<?php echo $row['image']; ?>" alt="" class="product-thumbnail"></td>
+                            <td>
+                                <img src="../uploaded_img/<?php echo $row['image']; ?>" alt="<?php echo $row['name']; ?>" class="product-image" style="width: 50px; height: 50px; object-fit: cover;">
+                            </td>
                             <td><?php echo $row['name']; ?></td>
                             <td><?php echo $row['category']; ?></td>
                             <td><?php echo $row['stock']; ?></td>
                             <td><?php echo $row['uom']; ?></td>
                             <td>₱<?php echo number_format($row['price'], 2); ?></td>
                             <td>
-                                <span class="status-badge <?php echo $stock_status; ?>" title="Stock Level: <?php echo $row['stock']; ?>">
-                                    <?php echo $stock_label; ?>
+                                <span class="status-badge <?php echo strtolower(str_replace(' ', '-', $row['computed_status'])); ?>">
+                                    <?php echo $row['computed_status']; ?>
                                 </span>
                             </td>
                             <td class="movement-status">

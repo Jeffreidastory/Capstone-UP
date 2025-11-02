@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
         'menu-creation': { icon: 'fas fa-utensils', text: 'Products' },
         'restocking': { icon: 'fas fa-box-open', text: 'Products' },
         'inventory': { icon: 'fas fa-boxes', text: 'Inventory' },
-        'reports': { icon: 'fas fa-chart-line', text: 'Sales Report' },
+        'sales-report': { icon: 'fas fa-chart-bar', text: 'Sales Report' },
         'orders': { icon: 'fas fa-shopping-basket', text: 'Orders' }
     };
 

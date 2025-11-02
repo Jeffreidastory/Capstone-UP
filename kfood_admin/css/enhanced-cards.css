@@ -1,0 +1,139 @@
+/* Enhanced card styles with proper alignment */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    padding: 1.25rem;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.stat-card, .inventory-card {
+    background: #1e2029;
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    height: 110px;
+}
+
+.stat-icon, .inventory-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    background: rgba(255, 127, 80, 0.15);
+    color: #FF7F50;
+    flex-shrink: 0;
+}
+
+.stat-info, .inventory-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stat-info h3, .inventory-info h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 0.25rem 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stat-info p, .inventory-info p {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stat-trend {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: #4CAF50;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(76, 175, 80, 0.1);
+}
+
+.stat-trend i {
+    font-size: 0.75rem;
+}
+
+/* Inventory specific styles */
+.inventory-status {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    font-size: 0.875rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.status-sufficient {
+    color: #4CAF50;
+    background: rgba(76, 175, 80, 0.1);
+}
+
+.status-warning {
+    color: #FFA726;
+    background: rgba(255, 167, 38, 0.1);
+}
+
+.status-critical {
+    color: #EF5350;
+    background: rgba(239, 83, 80, 0.1);
+}
+
+/* Ensure proper container padding */
+#dashboard-section, 
+.inventory-section {
+    padding: 1.25rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .inventory-card {
+    background: #1e2029;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Grid responsiveness */
+@media (max-width: 1200px) {
+    .stats-container {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-container {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+        gap: 1rem;
+    }
+}

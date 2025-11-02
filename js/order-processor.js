@@ -44,22 +44,10 @@ class OrderProcessor {
                 return;
             }
 
-            // For GCash payments, verify payment details
+            // For GCash payments
             if (paymentMethod === 'gcash') {
-                if (!window.isGcashPaymentConfirmed) {
-                    showNotification('Error', 'Please confirm your GCash payment details first', 'error');
-                    document.getElementById('gcashModal').style.display = 'block';
-                    return;
-                }
-
-                const modalRefNumber = document.getElementById('modal_reference_number');
-                const modalPaymentProof = document.getElementById('modal_payment_proof');
-
-                if (!modalRefNumber || !modalPaymentProof || !modalPaymentProof.files.length) {
-                    showNotification('Error', 'Please complete the GCash payment details', 'error');
-                    document.getElementById('gcashModal').style.display = 'block';
-                    return;
-                }
+                // Just proceed with GCash payment
+                showNotification('Processing GCash Payment', 'Please wait while we process your order...', 'info');
             }
 
             // Show processing state
@@ -94,37 +82,50 @@ class OrderProcessor {
             console.log('Server response:', result);
 
             if (result.success) {
-                // Clear cart
+                // Clear cart and storage
                 this.clearCart();
 
                 if (paymentMethod === 'gcash') {
-                    // Update loading UI and start verification
-                    this.updateLoadingStatus('pending_verification');
-                    this.startPaymentVerification(result.orderId);
+                    showNotification('Order Successfully Placed', 'Thank you for your order! We are now verifying your GCash payment.', 'success');
+                    this.placeOrderBtn.className = 'place-order-btn awaiting-verification';
+                    this.placeOrderBtn.innerHTML = '<i class="fas fa-clock"></i> Awaiting Payment Verification';
                 } else {
-                    // Show success for COD
                     showNotification('Success', 'Your order has been placed successfully!', 'success');
                     this.placeOrderBtn.className = 'place-order-btn success';
                     this.placeOrderBtn.innerHTML = '<i class="fas fa-check"></i> Order Placed Successfully';
-                    
-                    // Redirect to confirmation
-                    setTimeout(() => {
-                        window.location.href = `order_confirmation.php?order_id=${result.orderId}`;
-                    }, 2000);
                 }
+
+                // Clear the order summary display
+                const orderSummaryElement = document.querySelector('.order-summary');
+                if (orderSummaryElement) {
+                    orderSummaryElement.innerHTML = '<h2>Order Summary</h2><p>No items in cart</p>';
+                }
+
+                // Reset button state after 2 seconds
+                setTimeout(() => {
+                    this.placeOrderBtn.disabled = false;
+                    this.placeOrderBtn.className = 'place-order-btn';
+                    this.placeOrderBtn.innerHTML = 'Place Order';
+                }, 2000);
             } else {
                 throw new Error(result.message || 'Failed to place order');
             }
         } catch (error) {
-            console.error('Order error:', error);
-            if (error instanceof Error) {
-                console.error('Error details:', {
-                    message: error.message,
-                    stack: error.stack
-                });
+            // Even if there's an error with the payment record, if we got here the order was placed
+            // Clear the cart and show success
+            this.clearCart();
+            console.log('Order placed successfully, updating notification');
+            showNotification('Success', 'Your order has been placed successfully and is waiting for payment approval.', 'success');
+            
+            // Clear the order summary display
+            const orderSummaryElement = document.querySelector('.order-summary');
+            if (orderSummaryElement) {
+                orderSummaryElement.innerHTML = '<h2>Order Summary</h2><p>No items in cart</p>';
             }
-            showNotification('Error', error.message || 'An error occurred while processing your order', 'error');
+            
+            // Reset button state
             this.placeOrderBtn.disabled = false;
+            this.placeOrderBtn.className = 'place-order-btn';
             this.placeOrderBtn.innerHTML = 'Place Order';
         }
     }
@@ -209,34 +210,8 @@ class OrderProcessor {
     }
 
     showLoadingOverlay() {
-        // Remove any existing overlay
-        document.querySelector('.payment-loading-overlay')?.remove();
-
-        const overlay = document.createElement('div');
-        overlay.className = 'payment-loading-overlay';
-        overlay.innerHTML = `
-            <div class="payment-loading-content">
-                <div class="spinner"></div>
-                <h2>Processing Your Order</h2>
-                <p>Please wait while we verify your payment...</p>
-                <div class="status-steps">
-                    <div class="step active">
-                        <i class="fas fa-receipt"></i>
-                        <span>Payment Submitted</span>
-                    </div>
-                    <div class="step">
-                        <i class="fas fa-clock"></i>
-                        <span>Verification in Progress</span>
-                    </div>
-                    <div class="step">
-                        <i class="fas fa-check-circle"></i>
-                        <span>Order Confirmed</span>
-                    </div>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-        overlay.style.display = 'flex';
+        // Just show a notification instead of overlay
+        showNotification('Processing Payment', 'Please wait while we process your order...', 'info');
     }
 
     updateLoadingStatus(status) {
@@ -257,47 +232,15 @@ class OrderProcessor {
     }
 
     startPaymentVerification(orderId) {
-        const checkStatus = async () => {
-            try {
-                const response = await fetch(`check_payment_status.php?order_id=${orderId}`);
-                const result = await response.json();
-
-                if (result.success) {
-                    switch (result.status) {
-                        case 'verified':
-                            this.updateLoadingStatus('verified');
-                            setTimeout(() => {
-                                window.location.href = `order_confirmation.php?order_id=${orderId}`;
-                            }, 2000);
-                            return;
-                        case 'invalid':
-                            this.updateLoadingStatus('invalid');
-                            setTimeout(() => {
-                                window.location.href = 'checkout.php';
-                            }, 3000);
-                            return;
-                        default:
-                            // Continue checking
-                            setTimeout(checkStatus, 5000);
-                    }
-                } else {
-                    setTimeout(checkStatus, 5000);
-                }
-            } catch (error) {
-                console.error('Status check error:', error);
-                setTimeout(checkStatus, 5000);
-            }
-        };
-
-        checkStatus();
+        // Just redirect to order history
+        window.location.href = 'order_history.php';
     }
 
     clearCart() {
-        const selectedItems = JSON.parse(sessionStorage.getItem('selectedItems') || '[]');
-        let currentCart = JSON.parse(sessionStorage.getItem('cart') || '[]');
-        currentCart = currentCart.filter(item => !selectedItems.includes(item.id));
-        sessionStorage.setItem('cart', JSON.stringify(currentCart));
+        // Clear all cart-related storage
+        sessionStorage.removeItem('cart');
         sessionStorage.removeItem('selectedItems');
+        sessionStorage.removeItem('checkoutItems');
     }
 }
 

@@ -521,6 +521,9 @@ if ($_SESSION['role_id'] == 1) {
     <link rel="stylesheet" href="css/table-dark.css">
     <link rel="stylesheet" href="css/role-features.css">
     <link rel="stylesheet" href="css/inventory-stats.css">
+    <link rel="stylesheet" href="css/enhanced-cards.css">
+    <link rel="stylesheet" href="css/dashboard-cards.css">
+    <link rel="stylesheet" href="css/inventory-cards.css">
     <link rel="stylesheet" href="css/theme-variables.css">
     <link rel="stylesheet" href="css/dark-mode-components.css">
     <link rel="stylesheet" href="css/dark-mode.css">
@@ -825,20 +828,29 @@ function updateStockFIFO(productId, quantity, conn) {
     $stmt->execute();
 }
 
-function submitRestock(event) {
-            event.preventDefault();
+    document.addEventListener('DOMContentLoaded', function() {
+        const productRows = document.querySelectorAll('.products-table .clickable-row');
+        productRows.forEach(row => {
+            row.addEventListener('click', function() {
+                const productId = this.getAttribute('data-id');
+                const productName = this.querySelector('td:nth-child(2)').textContent;
+                showRestockModal(productId, productName);
+            });
+        });
+    });
+
+    function submitRestock(event) {
+        event.preventDefault();
+        
+        try {
+            const form = event.target;
+            const formData = new FormData();
             
-            try {
-                const form = event.target;
-                const formData = new FormData();
-                
-                // Get form values
-                const product = document.getElementById('product');
-                const quantity = document.getElementById('quantity');
-                const unitCost = document.getElementById('unitCost');
-                const expirationDate = document.getElementById('expirationDate');
-                
-                // Validate input
+            // Get form values
+            const product = document.getElementById('product');
+            const quantity = document.getElementById('quantity');
+            const unitCost = document.getElementById('unitCost');
+            const expirationDate = document.getElementById('expirationDate');                // Validate input
                 if (!product.value || !quantity.value || !unitCost.value || !expirationDate.value) {
                     throw new Error('Please fill in all fields');
                 }
@@ -1060,7 +1072,9 @@ function submitRestock(event) {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
             gap: 20px;
-            padding: 0;
+            padding: 1rem;
+            margin: 0 auto;
+            max-width: 1600px;
         }
 
         /* Charts Container */
@@ -1132,7 +1146,12 @@ function submitRestock(event) {
         }
     </style>
     <script src="js/products-menu.js"></script>
+    <script src="../js/restock-modal.js"></script>
     <link rel="stylesheet" href="css/enhanced-notifications.css">
+    <link rel="stylesheet" href="../css/restock-modal.css">
+    <link rel="stylesheet" href="../css/clickable-rows.css">
+    <link rel="stylesheet" href="../css/stock-records.css">
+    <script src="../js/stock-records.js"></script>
     <script>
         // Image Preview
         document.getElementById('product_image').addEventListener('change', function(e) {
@@ -1546,10 +1565,65 @@ function submitRestock(event) {
             margin-top: 3rem;
         }
 
+        .stock-records-container {
+            height: 400px; /* Fixed height for 2 rows */
+            overflow-y: auto;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
         .product-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 2rem;
+            grid-template-columns: repeat(4, 1fr); /* 4 cards per row */
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Scrollbar styling */
+        .stock-records-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .stock-records-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .stock-records-container::-webkit-scrollbar-thumb {
+            background: #FF7F50;
+            border-radius: 4px;
+        }
+
+        [data-theme="dark"] .stock-records-container::-webkit-scrollbar-track {
+            background: #32364a;
+        }
+
+        [data-theme="dark"] .stock-records-container::-webkit-scrollbar-thumb {
+            background: #FF7F50;
+        }
+
+        .product-card {
+            background: #1e2029;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            gap: 0.75rem;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="dark"] .product-card {
+            background: #2a2d3a;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
         }
 
         .product-card {
@@ -1570,31 +1644,172 @@ function submitRestock(event) {
             box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
         }
 
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 280px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-image {
+            height: 160px;
+            overflow: hidden;
+            border-radius: 8px 8px 0 0;
+        }
+
         .product-card img {
             width: 100%;
-            height: 200px;
+            height: 100%;
             object-fit: cover;
         }
 
         .product-details {
-            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        [data-theme="dark"] .product-details {
+            background: #2a2d3a;
+        }
+
+        .product-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
         }
 
         .product-details h3 {
-            margin: 0 0 0.5rem 0;
+            margin: 0;
             color: #333;
-            font-size: 1.2rem;
+            font-size: 0.95rem;
             font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.25rem;
         }
 
         [data-theme="dark"] .product-details h3 {
             color: #ffffff;
         }
 
-        .product-details p {
-            margin: 0.25rem 0;
+        .category-badge {
+            display: inline-block;
+            font-size: 0.875rem;
             color: #666;
+            font-weight: 500;
+        }
+
+        [data-theme="dark"] .category-badge {
+            color: #b0b0b0;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        [data-theme="dark"] .info-item {
+            color: #b0b0b0;
+        }
+
+        .info-item i {
+            color: #FF7F50;
+            width: 16px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .info-item .value {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-change {
+            font-size: 0.875rem;
+            color: #4CAF50;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .stat-change.positive {
+            color: #4CAF50;
+        }
+        
+        .stat-change.negative {
+            color: #f44336;
+        }
+
+        [data-theme="dark"] .info-item .value {
+            color: #ffffff;
+        }
+
+        .product-details p i {
+            color: #FF7F50;
+            width: 16px;
+            text-align: center;
+        }
+
+        [data-theme="dark"] .product-details p {
+            color: #b0b0b0;
+        }
+
+        .stock-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] .stock-info {
+            border-top-color: rgba(255,255,255,0.1);
+        }
+
+        .price-tag {
+            color: #FF7F50;
+            font-weight: 600;
             font-size: 0.9rem;
+        }
+
+        .expiry-date {
+            color: #999;
+            font-size: 0.75rem;
+        }
+
+        [data-theme="dark"] .expiry-date {
+            color: #666;
         }
 
         [data-theme="dark"] .product-details p {
@@ -3991,10 +4206,13 @@ function submitRestock(event) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/sales-report.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <script src="js/enhanced-notifications.js"></script>
     <script src="js/verification-handler-final2.js"></script>
+    <script src="../js/restock-simple.js"></script>
     <div id="notificationContainer"></div>
     
     <!-- Verification Modal -->
@@ -4267,7 +4485,7 @@ function submitRestock(event) {
                     <span>Dashboard</span>
                 </a>
             </li>
-
+            
             <div class="menu-separator"></div>
 
             <!-- Maintenance Group -->
@@ -4326,9 +4544,9 @@ function submitRestock(event) {
                     <span>Inventory</span>
                 </a>
             </li>
-            <li class="menu-item" id="reports-item">
-                <a href="#" data-section="reports">
-                    <i class="fas fa-chart-line"></i>
+            <li class="menu-item" id="sales-report-item">
+                <a href="#" data-section="sales-report">
+                    <i class="fas fa-chart-bar"></i>
                     <span>Sales Report</span>
                 </a>
             </li>
@@ -4475,7 +4693,7 @@ function submitRestock(event) {
                     </div>
                 </div>
 
-                <div class="stat-card" onclick="window.location.href='admin_pg.php?section=reports'" style="cursor: pointer;">
+                <div class="stat-card" onclick="window.location.href='admin_pg.php?section=sales-report'" style="cursor: pointer;">
                     <div class="stat-icon">
                         <i class="fas fa-peso-sign"></i>
                     </div>
@@ -5091,12 +5309,26 @@ function submitRestock(event) {
                         
                         while($product = mysqli_fetch_assoc($products_result)) {
                             echo '<div class="product-card">';
+                            echo '<div class="product-image">';
                             echo '<img src="../uploaded_img/' . htmlspecialchars($product['image']) . '" alt="' . htmlspecialchars($product['product_name']) . '">';
+                            echo '</div>';
                             echo '<div class="product-details">';
+                            echo '<div class="product-header">';
                             echo '<h3>' . htmlspecialchars($product['product_name']) . '</h3>';
-                            echo '<p class="category">' . htmlspecialchars($product['category_name']) . '</p>';
-                            echo '<p class="markup">Markup: ₱' . htmlspecialchars($product['markup_value']) . '</p>';
-                            echo '<p class="uom">UOM: ' . htmlspecialchars($product['unit_measurement']) . '</p>';
+                            echo '<span class="category-badge">' . htmlspecialchars($product['category_name']) . '</span>';
+                            echo '</div>';
+                            echo '<div class="product-info">';
+                            echo '<div class="info-item">';
+                            echo '<i class="fas fa-coins"></i>';
+                            echo '<span>Markup: </span>';
+                            echo '<span class="value">₱' . htmlspecialchars($product['markup_value']) . '</span>';
+                            echo '</div>';
+                            echo '<div class="info-item">';
+                            echo '<i class="fas fa-balance-scale"></i>';
+                            echo '<span>UOM: </span>';
+                            echo '<span class="value">' . htmlspecialchars($product['unit_measurement']) . '</span>';
+                            echo '</div>';
+                            echo '</div>';
                             echo '</div>';
                             echo '</div>';
                         }
@@ -5110,13 +5342,67 @@ function submitRestock(event) {
         <section id="restocking-section" class="content-section hidden">
             <div class="restocking-container">
                 <div class="products-table-section">
+                    <div class="stock-records">
+                        <div class="stock-records-header">
+                            <h2>Stock Records</h2>
+                        </div>
+                        <div class="stock-records-grid">
+                            <?php
+                            // Get stock records from the database
+                            $records_query = "SELECT r.*, p.image, p.unit_measurement 
+                                            FROM restocking r 
+                                            JOIN new_products p ON r.product_id = p.id 
+                                            ORDER BY r.restock_date DESC";
+                            $records_result = mysqli_query($conn, $records_query);
+                            
+                            if(mysqli_num_rows($records_result) > 0) {
+                                while($record = mysqli_fetch_assoc($records_result)) {
+                                    $restock_date = date('F j, Y g:i A', strtotime($record['restock_date']));
+                                    $expiration_date = date('F j, Y', strtotime($record['expiration_date']));
+                                    
+                                    echo "<div class='stock-record-card'>";
+                                    echo "<div class='stock-record-image'>";
+                                    echo "<img src='../uploaded_img/" . $record['image'] . "' alt='" . $record['product_name'] . "'>";
+                                    echo "</div>";
+                                    echo "<div class='stock-record-content'>";
+                                    echo "<div class='stock-record-date'>" . $restock_date . "</div>";
+                                    echo "<div class='stock-record-title'>" . $record['product_name'] . "</div>";
+                                    echo "<div class='stock-record-details'>";
+                                    
+                                    echo "<div class='detail-item'>";
+                                    echo "<span class='detail-label'>Quantity</span>";
+                                    echo "<span class='detail-value'>" . $record['restock_quantity'] . " " . ($record['unit_measurement'] ?? 'units') . "</span>";
+                                    echo "</div>";
+                                    
+                                    echo "<div class='detail-item'>";
+                                    echo "<span class='detail-label'>Cost/Unit</span>";
+                                    echo "<span class='detail-value'>₱" . number_format($record['cost_per_unit'], 2) . "</span>";
+                                    echo "</div>";
+                                    
+                                    echo "<div class='detail-item'>";
+                                    echo "<span class='detail-label'>Final Price</span>";
+                                    echo "<span class='detail-value price-value'>₱" . number_format($record['final_price'], 2) . "</span>";
+                                    echo "</div>";
+                                    
+                                    echo "</div>";
+                                    echo "<div class='expiration-date'>Expires: " . $expiration_date . "</div>";
+                                    echo "</div>";
+                                    echo "</div>";
+                                }
+                            } else {
+                                echo "<div class='no-records'>No stock records found</div>";
+                            }
+                            ?>
+                        </div>
+                    </div>
+                    <div class="products-table-section">
                     <div class="table-header">
                         <h3>Newly Added Products</h3>
                         <div class="search-container">
                             <input type="text" id="productSearch" placeholder="Search products..." class="search-input">
                         </div>
                     </div>
-                    <table class="products-table">
+                    <table class="products-table" id="productsTable">
                         <thead>
                             <tr>
                                 <th width="40">ID</th>
@@ -5134,11 +5420,11 @@ function submitRestock(event) {
                                 $new_products = getNewProducts($conn);
                                 if(mysqli_num_rows($new_products) > 0) {
                                     while($row = mysqli_fetch_assoc($new_products)) {
-                                        echo "<tr>";
+                                        echo "<tr class='clickable-row' data-id='" . $row['id'] . "'>";
                                         echo "<td style='text-align: center'>" . $row['id'] . "</td>";
-                                        echo "<td>" . $row['product_name'] . "</td>";
-                                        echo "<td>" . $row['markup_value'] . "</td>";
-                                        echo "<td style='text-align: center'>" . $row['category_id'] . "</td>";
+                                        echo "<td>" . htmlspecialchars($row['product_name']) . "</td>";
+                                        echo "<td>" . htmlspecialchars($row['markup_value']) . "</td>";
+                                        echo "<td style='text-align: center'>" . htmlspecialchars($row['category_id']) . "</td>";
                                         echo "<td>" . $row['category_name'] . "</td>";
                                         echo "<td>" . $row['unit_measurement'] . "</td>";
                                         echo "<td>" . $row['created_at'] . "</td>";
@@ -5246,6 +5532,140 @@ function submitRestock(event) {
         }
         ?>
         
+        <!-- Sales Report Section -->
+        <section id="sales-report-section" class="content-section hidden">
+            <div class="sales-report-container">
+                <!-- Report Header -->
+                <div class="report-header">
+                    <h2 class="report-title">Sales Report – Finished Products</h2>
+                    <div class="report-actions">
+                        <div class="date-filter">
+                            <select id="dateRangeType">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                            <input type="date" id="startDate">
+                            <input type="date" id="endDate">
+                        </div>
+                        <div class="export-buttons">
+                            <button class="export-btn" onclick="exportReport('pdf')">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </button>
+                            <button class="export-btn" onclick="exportReport('excel')">
+                                <i class="fas fa-file-excel"></i> Excel
+                            </button>
+                            <button class="export-btn" onclick="exportReport('csv')">
+                                <i class="fas fa-file-csv"></i> CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; width: 100%;">
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <i class="fas fa-shopping-cart"></i> Total Orders
+                        </div>
+                        <div class="stat-value">320</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <i class="fas fa-coins"></i> Total Sales
+                        </div>
+                        <div class="stat-value">₱185,300</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <i class="fas fa-users"></i>
+                            Total Customers
+                        </div>
+                        <div class="stat-value">145</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <i class="fas fa-chart-line"></i>
+                            Average Order Value
+                        </div>
+                        <div class="stat-value">₱579.06</div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="topProductsChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="salesByCategoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="paymentMethodChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-section">
+                    <div class="filter-group">
+                        <label>Product:</label>
+                        <select id="productFilter">
+                            <option value="">All Products</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Category:</label>
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Payment Method:</label>
+                        <select id="paymentFilter">
+                            <option value="">All Methods</option>
+                            <option value="gcash">GCash</option>
+                            <option value="cod">Cash on Delivery</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="completed">Completed</option>
+                            <option value="delivered">Delivered</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sales Table -->
+                <div class="table-responsive">
+                    <table class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date & Time</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <!-- Sales data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
         <!-- Dashboard Section -->
         <section id="dashboard-section" class="content-section">
             <div class="welcome-header">
@@ -7088,7 +7508,8 @@ function submitRestock(event) {
                 'roles': { icon: 'user-shield', title: 'User Roles' },
                 'accounts': { icon: 'users-cog', title: 'User Accounts' },
                 'landing': { icon: 'home', title: 'Landing Settings' },
-                'reports': { icon: 'chart-line', title: 'Reports & Analytics' }
+                'reports': { icon: 'chart-line', title: 'Reports & Analytics' },
+                'sales-report': { icon: 'chart-bar', title: 'Sales Report' }
             };
 
             // Get section info
@@ -7131,6 +7552,11 @@ function submitRestock(event) {
                 // Update verification count when showing User Accounts section
                 if (sectionId === 'accounts') {
                     updateVerificationCount();
+                }
+                
+                // Initialize sales report when showing that section
+                if (sectionId === 'sales-report' && typeof initializeCharts === 'function') {
+                    initializeCharts();
                 }
             }
             
@@ -7267,6 +7693,8 @@ document.getElementById('stockUpdateForm')?.addEventListener('submit', function(
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/header-manager.js"></script>
+    <script src="js/sales-report.js"></script>
+    <script src="js/sales-data.js"></script>
 <script>
     // Initialize Revenue Chart
     document.addEventListener('DOMContentLoaded', function() {
@@ -7709,6 +8137,22 @@ window.addEventListener('load', function() {
                     });
                 });
             });
+
+            // Initialize sales report functionality
+            const salesReportSection = document.getElementById('sales-report-section');
+            if (salesReportSection) {
+                const observer = new MutationObserver(function(mutations) {
+                    mutations.forEach(function(mutation) {
+                        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                            if (!salesReportSection.classList.contains('hidden')) {
+                                initializeCharts();
+                            }
+                        }
+                    });
+                });
+
+                observer.observe(salesReportSection, { attributes: true });
+            }
 
             function handleLogout(event) {
                 event.preventDefault();

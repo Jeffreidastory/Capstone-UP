@@ -4,10 +4,6 @@ include '../connect.php';
 function getMovementStats() {
     global $conn;
     
-    // First, get all current products
-    $products_query = "SELECT * FROM products ORDER BY name";
-    $products_result = mysqli_query($conn, $products_query);
-    
     $stats = [
         'total' => 0,
         'fast' => 0,
@@ -16,26 +12,46 @@ function getMovementStats() {
         'products' => []
     ];
     
-    while ($row = mysqli_fetch_assoc($products_result)) {
+    // Calculate sales and movement for the last 30 days
+    $movement_query = "
+        SELECT 
+            p.id,
+            p.name,
+            COALESCE(SUM(od.quantity), 0) as monthly_orders,
+            p.stock
+        FROM products p
+        LEFT JOIN order_details od ON p.id = od.product_id
+        LEFT JOIN orders o ON od.order_id = o.id
+        WHERE (o.order_date >= DATE_SUB(NOW(), INTERVAL 30 DAY) OR o.order_date IS NULL)
+            AND (o.status = 'completed' OR o.status IS NULL)
+        GROUP BY p.id, p.name
+    ";
+    
+    $result = mysqli_query($conn, $movement_query);
+    
+    while ($row = mysqli_fetch_assoc($result)) {
         $stats['total']++;
         
-        // Special handling for Pastil which we know has 3 orders
-        if (strtolower($row['name']) === 'pastil') {
+        $monthly_orders = (int)$row['monthly_orders'];
+        
+        // Determine movement category
+        if ($monthly_orders > 10) {
+            $stats['fast']++;
+            $movement_type = 'fast-moving';
+        } elseif ($monthly_orders >= 3) {
             $stats['slow']++;
             $movement_type = 'slow-moving';
-            $orders = 3;
         } else {
-            // All other products are non-moving (0 orders)
             $stats['non']++;
             $movement_type = 'non-moving';
-            $orders = 0;
         }
         
         $stats['products'][] = [
             'id' => $row['id'],
             'name' => $row['name'],
-            'movement_type' => $movement_type,
-            'orders' => $orders
+            'category' => $movement_type,
+            'orders' => $monthly_orders,
+            'stock' => $row['stock']
         ];
     }
     

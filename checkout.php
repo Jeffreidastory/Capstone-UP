@@ -1231,21 +1231,18 @@ $isProfileComplete = true; // Temporarily set to true for testing
                 method.classList.add('selected');
                 
                 if (method.dataset.method === 'gcash') {
-                    // Show modal and update amount
-                    const cartItems = JSON.parse(sessionStorage.getItem('cart') || '[]');
-                    const selectedItems = JSON.parse(sessionStorage.getItem('selectedItems') || '[]');
-                    const total = cartItems
-                        .filter(item => selectedItems.includes(item.id))
-                        .reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                    document.getElementById('gcashAmount').textContent = total.toFixed(2);
+                    showNotification(
+                        'GCash Selected', 
+                        'Please provide GCash payment details to complete your order.', 
+                        'info'
+                    );
                     
-                    // Reset form only if not confirmed
+                    // Clear previous payment details
                     if (!isGcashPaymentConfirmed) {
-                        document.getElementById('gcashPaymentForm').reset();
-                        document.getElementById('previewContainer').classList.add('hidden');
+                        document.getElementById('modal_reference_number').value = '';
+                        document.getElementById('modal_payment_proof').value = '';
+                        document.getElementById('previewContainer')?.classList.add('hidden');
                     }
-                    
-                    modal.style.display = 'block';
                 }
             });
         });
@@ -1315,8 +1312,7 @@ $isProfileComplete = true; // Temporarily set to true for testing
 
             // All validations passed
             isGcashPaymentConfirmed = true;
-            modal.style.display = 'none';
-            showNotification('Success', 'GCash payment details confirmed', 'success');
+            showNotification('Payment Details Confirmed', 'Your GCash payment details have been saved. You can now place your order.', 'success');
             
             // Update the payment method section to show confirmation
             const gcashMethod = document.querySelector('.payment-method[data-method="gcash"]');
@@ -1504,8 +1500,26 @@ $isProfileComplete = true; // Temporarily set to true for testing
                             throw new Error('Please complete GCash payment details');
                         }
                         
-                        formData.append('reference_number', modalRefNumber);
-                        formData.append('payment_proof', modalPaymentProof);
+                        // Save GCash payment details separately first
+                        const gcashFormData = new FormData();
+                        gcashFormData.append('reference_number', modalRefNumber);
+                        gcashFormData.append('payment_proof', modalPaymentProof);
+                        
+                        try {
+                            const gcashResponse = await fetch('save_order.php', {
+                                method: 'POST',
+                                body: formData
+                            });
+                            
+                            const gcashResult = await gcashResponse.json();
+                            if (!gcashResult.success) {
+                                throw new Error('Failed to process GCash payment: ' + gcashResult.message);
+                            }
+                            
+                            formData.append('payment_id', gcashResult.payment_id);
+                        } catch (error) {
+                            throw new Error('Failed to process GCash payment: ' + error.message);
+                        }
                     }
                     
                     // Basic order data
@@ -1559,29 +1573,32 @@ $isProfileComplete = true; // Temporarily set to true for testing
 
                     const result = await response.json();
 
-                    if (result.success) {
-                        // Update cart storage
-                        const orderedItems = result.orderedItems;
-                        let currentCart = JSON.parse(sessionStorage.getItem('cart') || '[]');
-                        const orderedIds = orderedItems.map(item => item.id);
-                        currentCart = currentCart.filter(item => !orderedIds.includes(item.id));
-                        sessionStorage.setItem('cart', JSON.stringify(currentCart));
-                        sessionStorage.removeItem('checkoutItems');
-                        sessionStorage.removeItem('selectedItems');
-                        
-                        if (paymentMethod === 'gcash') {
-                            // Show the loading overlay
-                            document.querySelector('.payment-loading-overlay')?.remove();
-                            const overlay = createLoadingOverlay();
-                            document.body.appendChild(overlay);
-                            overlay.style.display = 'flex';
+                        if (result.success) {
+                            // Clear all session storage related to this order
+                            sessionStorage.removeItem('cart');
+                            sessionStorage.removeItem('checkoutItems');
+                            sessionStorage.removeItem('selectedItems');
                             
-                            // Start payment verification process
-                            startPaymentVerification(result.orderId);
+                            // Show success notification
+                            showNotification(
+                                'Order placed successfully! Thank you for your purchase.', 
+                                'success'
+                            );                        if (paymentMethod === 'gcash') {
+                            // Show success notification for GCash
+                            showNotification(
+                                'Order Successfully Placed', 
+                                'Thank you for your order! We are now verifying your GCash payment. You will be notified once payment is confirmed.', 
+                                'success'
+                            );
                             
-                            // Update button state
+                            // Update button state to show waiting for verification
                             placeOrderBtn.className = 'place-order-btn awaiting-verification';
                             placeOrderBtn.innerHTML = '<i class="fas fa-clock"></i> Awaiting Payment Verification';
+                            
+                            // Redirect to order history after 3 seconds
+                            setTimeout(() => {
+                                window.location.href = 'order_history.php';
+                            }, 3000);
                         } else {
                             showNotification('Success', 'Your order has been placed successfully!', 'success');
                             

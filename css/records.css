@@ -1,0 +1,160 @@
+.container {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    color: #333333; /* Dark text in light mode */
+    margin: 0;
+}
+
+.stock-records-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    height: 540px;
+    overflow-y: auto;
+    padding: 20px;
+    padding-right: 10px;
+    background: #ffffff; /* White background in light mode */
+    border-radius: 12px;
+    border: 1px solid #e0e0e0;
+}
+
+.stock-record-card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    color: #333333;
+    height: 240px;
+}
+
+.stock-record-date {
+    color: #666666;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.stock-record-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #333333;
+}
+
+.info-section {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.info-label {
+    color: #666666;
+}
+
+.info-value {
+    text-align: right;
+    color: #333333;
+}
+
+.final-price {
+    padding-top: 10px;
+    margin-bottom: 15px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.price-label {
+    color: #666666;
+    margin-bottom: 5px;
+}
+
+.final-price > div:last-child {
+    color: #ff6b6b;
+    font-weight: 600;
+}
+
+.expiration-date {
+    color: #ff4d4f;
+    padding-top: 10px;
+    border-top: 1px solid #e0e0e0;
+    margin-top: auto;
+}
+
+/* Scrollbar */
+.stock-records-grid::-webkit-scrollbar {
+    width: 8px;
+}
+
+.stock-records-grid::-webkit-scrollbar-track {
+    background: #f0f0f0;
+    border-radius: 4px;
+}
+
+.stock-records-grid::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.stock-records-grid::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Dark mode styles */
+[data-theme="dark"] .header h1 {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .stock-records-grid {
+    background: #1E2330;
+    border-color: #2d3546;
+}
+
+[data-theme="dark"] .stock-record-card {
+    background: #1E2330;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .stock-record-title {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .info-value {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .stock-record-date {
+    color: #8b92a5;
+}
+
+[data-theme="dark"] .info-label {
+    color: #8b92a5;
+}
+
+[data-theme="dark"] .price-label {
+    color: #8b92a5;
+}
+
+[data-theme="dark"] .final-price,
+[data-theme="dark"] .expiration-date {
+    border-color: #2d3546;
+}
+
+[data-theme="dark"] .stock-records-grid::-webkit-scrollbar-track {
+    background: #1a1f2e;
+}
+
+[data-theme="dark"] .stock-records-grid::-webkit-scrollbar-thumb {
+    background: #2d3546;
+}
+
+[data-theme="dark"] .stock-records-grid::-webkit-scrollbar-thumb:hover {
+    background: #3d4659;
+}
