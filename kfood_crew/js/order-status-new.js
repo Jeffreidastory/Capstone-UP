@@ -140,11 +140,31 @@ function showPaymentVerification(orderId) {
                 
                 // Handle image loading
                 const img = document.getElementById('paymentScreenshot');
+                
+                // Debug logging - check full response
+                console.log('Full payment data received:', JSON.stringify(data, null, 2));
+                console.log('Screenshot URL from data:', data.screenshot_url);
+                console.log('Payment object:', data.payment);
+                console.log('Payment proof:', data.payment?.payment_proof);
+                
+                // Use the screenshot_url from the response
+                const screenshotUrl = data.screenshot_url || data.payment?.payment_proof || '';
+                console.log('Final screenshot URL to use:', screenshotUrl);
+                
                 img.onerror = () => {
+                    console.error('Failed to load image from:', img.src);
+                    console.error('Attempted URL was:', screenshotUrl);
                     img.src = '../images/error-image.png';
                     showNotification('Warning', 'Failed to load payment screenshot', 'warning');
                 };
-                img.src = data.screenshot_url;
+                
+                if (screenshotUrl) {
+                    img.src = screenshotUrl;
+                    console.log('Image src set to:', img.src);
+                } else {
+                    console.error('No screenshot URL found in response');
+                    showNotification('Warning', 'No payment screenshot available', 'warning');
+                }
             } else {
                 throw new Error(data.message || 'Failed to load payment details');
             }

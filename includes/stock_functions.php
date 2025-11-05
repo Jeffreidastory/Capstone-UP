@@ -19,12 +19,7 @@ function updateStockStatus($conn, $product_id) {
     // Determine stock status
     $status = ($total_stock <= 10) ? 'low' : 'normal';
 
-    // Update products table
-    $update = $conn->prepare("UPDATE products SET stock = ?, stock_status = ? WHERE id = ?");
-    $update->bind_param("dsi", $total_stock, $status, $product_id);
-    $update->execute();
-    $update->close();
-
+    // Return stock info (don't update products table here, let syncProductInventory handle it)
     return ['total_stock' => $total_stock, 'status' => $status];
 }
 
@@ -67,22 +62,79 @@ function syncProductInventory($conn, $product_id) {
         $latest_price = $product ? $product['markup_value'] : 0;
     }
 
-    // Update products table
-    $sql = "UPDATE products 
-            SET stock = ?, 
-                price = ?, 
-                stock_status = ?
-            WHERE id = ?";
+    // Check if product exists in products (inventory) table
+    $check_stmt = $conn->prepare("SELECT id FROM products WHERE id = ?");
+    $check_stmt->bind_param("i", $product_id);
+    $check_stmt->execute();
+    $exists = $check_stmt->get_result()->fetch_assoc();
+    $check_stmt->close();
+
+    if ($exists) {
+        // Update existing product in inventory
+        $sql = "UPDATE products 
+                SET stock = ?, 
+                    price = ?, 
+                    stock_status = ?
+                WHERE id = ?";
+                
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("ddsi", 
+            $stock_info['total_stock'],
+            $latest_price,
+            $stock_info['status'],
+            $product_id
+        );
+        $stmt->execute();
+        $stmt->close();
+    } else {
+        // Insert new product into inventory
+        // Get product details from new_products table
+        $get_product_stmt = $conn->prepare("
+            SELECT np.product_name, np.category_id, np.category_name, 
+                   np.unit_measurement, np.image, np.description
+            FROM new_products np
+            WHERE np.id = ?
+        ");
+        $get_product_stmt->bind_param("i", $product_id);
+        $get_product_stmt->execute();
+        $product_data = $get_product_stmt->get_result()->fetch_assoc();
+        $get_product_stmt->close();
+
+        if ($product_data) {
+            // Insert into products table
+            $insert_stmt = $conn->prepare("
+                INSERT INTO products 
+                (id, name, category_id, category, price, stock, uom, stock_status, image)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
             
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ddsi", 
-        $stock_info['total_stock'],
-        $latest_price,
-        $stock_info['status'],
-        $product_id
-    );
-    $stmt->execute();
-    $stmt->close();
+            if (!$insert_stmt) {
+                throw new Exception("Prepare failed: " . $conn->error);
+            }
+            
+            $bind_result = $insert_stmt->bind_param("isisddsss",
+                $product_id,
+                $product_data['product_name'],
+                $product_data['category_id'],
+                $product_data['category_name'],
+                $latest_price,
+                $stock_info['total_stock'],
+                $product_data['unit_measurement'],
+                $stock_info['status'],
+                $product_data['image']
+            );
+            
+            if (!$bind_result) {
+                throw new Exception("Bind param failed: " . $insert_stmt->error);
+            }
+            
+            if (!$insert_stmt->execute()) {
+                throw new Exception("Execute failed: " . $insert_stmt->error);
+            }
+            
+            $insert_stmt->close();
+        }
+    }
 
     return true;
 }

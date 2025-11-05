@@ -157,7 +157,8 @@ try {
         // Handle file upload
         if (!isset($_FILES['payment_proof'])) {
             error_log("Payment proof not found in FILES array");
-            throw new Exception("Payment proof is required for GCash payments");
+            error_log("Available FILES keys: " . implode(", ", array_keys($_FILES)));
+            throw new Exception("Payment proof is required for GCash payments. Please upload your proof of payment.");
         }
 
         $paymentProof = $_FILES['payment_proof'];
@@ -165,7 +166,8 @@ try {
         // Validate file upload
         if ($paymentProof['error'] !== UPLOAD_ERR_OK) {
             error_log("File upload error: " . $paymentProof['error']);
-            throw new Exception("Error uploading file: " . $this->getUploadErrorMessage($paymentProof['error']));
+            $errorMsg = getUploadErrorMessage($paymentProof['error']);
+            throw new Exception("Error uploading file: " . $errorMsg);
         }
 
         $fileExtension = pathinfo($paymentProof['name'], PATHINFO_EXTENSION);
@@ -192,7 +194,7 @@ try {
         // Insert payment record
         $stmtPayment = $conn->prepare("INSERT INTO payment_records (
             order_id, 
-            e_wallet,
+            `e-wallet`,
             reference_number, 
             payment_proof, 
             payment_status

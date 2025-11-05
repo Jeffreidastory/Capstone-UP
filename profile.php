@@ -159,6 +159,7 @@ if (!$user) {
     <link rel="stylesheet" href="css/profile-style.css">
     <link rel="stylesheet" href="css/navbar-modern.css">
     <link rel="stylesheet" href="css/verification.css">
+    <link rel="stylesheet" href="css/theme-colors.css">
     
     <!-- Modal for Adding/Editing Delivery Address -->
     <div class="modal" id="addressModal" style="display: none;">

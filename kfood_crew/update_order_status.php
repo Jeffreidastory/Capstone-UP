@@ -101,42 +101,103 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new Exception("Product not found: $item_name");
                     }
                     
-                    // Verify and update stock
+                    $product_id = $product['id'];
                     $current_stock = $product['stock'];
-                    $new_stock = $current_stock - $quantity;
                     
-                    if ($new_stock < 0) {
+                    // Verify sufficient stock
+                    if ($current_stock < $quantity) {
                         throw new Exception("Insufficient stock for $item_name (needed: $quantity, available: $current_stock)");
                     }
                     
-                    // Update stock
-                    logDebug("Updating stock for $item_name", [
-                        'product_id' => $product['id'],
-                        'current_stock' => $current_stock,
-                        'quantity_to_deduct' => $quantity,
-                        'new_stock' => $new_stock
+                    logDebug("=== STARTING FIFO DEDUCTION for $item_name ===", [
+                        'product_id' => $product_id,
+                        'quantity_needed' => $quantity,
+                        'current_inventory_stock' => $current_stock
                     ]);
-                    $update_stock = $conn->prepare("UPDATE products SET stock = ? WHERE id = ?");
-                    $update_stock->bind_param("ii", $new_stock, $product['id']);
                     
-                    if (!$update_stock->execute()) {
-                        throw new Exception("Failed to update stock for: $item_name");
+                    // Deduct from restocking table (stock records) using FIFO - soonest expiration first
+                    $remaining_quantity = $quantity;
+                    
+                    logDebug("Fetching batches for product_id: $product_id");
+                    
+                    // Get batches ordered by expiration date (soonest first)
+                    $get_batches = $conn->prepare("
+                        SELECT id, current_stock, expiration_date 
+                        FROM restocking 
+                        WHERE product_id = ? 
+                        AND current_stock > 0 
+                        AND STR_TO_DATE(expiration_date, '%Y-%m-%d') >= CURDATE()
+                        ORDER BY STR_TO_DATE(expiration_date, '%Y-%m-%d') ASC, id ASC
+                    ");
+                    $get_batches->bind_param("i", $product_id);
+                    $get_batches->execute();
+                    $batches_result = $get_batches->get_result();
+                    
+                    $batches_used = [];
+                    
+                    while ($batch = $batches_result->fetch_assoc()) {
+                        if ($remaining_quantity <= 0) break;
+                        
+                        $batch_id = $batch['id'];
+                        $batch_stock = $batch['current_stock'];
+                        $batch_expiration = $batch['expiration_date'];
+                        
+                        // Calculate how much to deduct from this batch
+                        $deduct_from_batch = min($remaining_quantity, $batch_stock);
+                        $new_batch_stock = $batch_stock - $deduct_from_batch;
+                        
+                        // Update this batch
+                        $update_batch = $conn->prepare("UPDATE restocking SET current_stock = ? WHERE id = ?");
+                        $update_batch->bind_param("ii", $new_batch_stock, $batch_id);
+                        
+                        if (!$update_batch->execute()) {
+                            throw new Exception("Failed to update stock batch #$batch_id");
+                        }
+                        
+                        $batches_used[] = [
+                            'batch_id' => $batch_id,
+                            'expiration' => $batch_expiration,
+                            'deducted' => $deduct_from_batch,
+                            'remaining_in_batch' => $new_batch_stock
+                        ];
+                        
+                        $remaining_quantity -= $deduct_from_batch;
                     }
                     
-                    // Log stock change
-                    logDebug("Recording stock history", [
-                        'type' => 'stock_out',
-                        'product_id' => $product['id'],
-                        'quantity' => $quantity,
-                        'previous_stock' => $current_stock,
-                        'new_stock' => $new_stock
+                    if ($remaining_quantity > 0) {
+                        throw new Exception("Insufficient stock batches for $item_name. Could not deduct $remaining_quantity units.");
+                    }
+                    
+                    logDebug("=== FIFO DEDUCTION COMPLETE ===", [
+                        'product' => $item_name,
+                        'total_deducted' => $quantity,
+                        'batches_used' => $batches_used,
+                        'batches_count' => count($batches_used)
                     ]);
+                    
+                    // Update inventory (products table) with new total stock
+                    $new_total_stock = $current_stock - $quantity;
+                    $update_inventory = $conn->prepare("UPDATE products SET stock = ? WHERE id = ?");
+                    $update_inventory->bind_param("ii", $new_total_stock, $product_id);
+                    
+                    if (!$update_inventory->execute()) {
+                        throw new Exception("Failed to update inventory for: $item_name");
+                    }
+                    
+                    logDebug("Inventory updated", [
+                        'product_id' => $product_id,
+                        'previous_stock' => $current_stock,
+                        'quantity_deducted' => $quantity,
+                        'new_stock' => $new_total_stock
+                    ]);
+                    
+                    // Log stock change in stock_history
                     $type = 'stock_out';
                     $stock_history = $conn->prepare("INSERT INTO stock_history (product_id, type, quantity, previous_stock, new_stock) VALUES (?, ?, ?, ?, ?)");
                     if (!$stock_history) {
                         throw new Exception("Failed to prepare stock history query: " . $conn->error);
                     }
-                    $stock_history->bind_param("isiii", $product['id'], $type, $quantity, $current_stock, $new_stock);
+                    $stock_history->bind_param("isiii", $product_id, $type, $quantity, $current_stock, $new_total_stock);
                     
                     if (!$stock_history->execute()) {
                         throw new Exception("Failed to log stock change for: $item_name. Error: " . $conn->error);

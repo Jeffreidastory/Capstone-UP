@@ -10,6 +10,8 @@ unset($_SESSION['message_type']);
 unset($_SESSION['temp_message']);
 unset($_SESSION['login_timestamp']);
 
+
+
 // Return success
 echo json_encode(['status' => 'success']);
 ?>

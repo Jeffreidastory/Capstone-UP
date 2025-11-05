@@ -36,54 +36,135 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="K-Food Delight - Experience authentic Korean fusion cuisine in Quezon City">
-        <title>K-FOOD DELIGHT</title>
+        <title>K-Food Delights</title>
     <style>
+        /* Global settings and variables */
+        :root {
+            --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-heading: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            --color-primary: #FF7F50;
+            --color-primary-dark: #FF6B6B;
+            --color-accent: #FFB75E;
+            --color-text: #2D3436;
+            --color-text-light: #636E72;
+            --shadow-soft: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(255,127,80,0.15);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px; /* Adjust based on your navbar height */
+        }
+        
+        body {
+            font-family: var(--font-primary);
+            color: var(--color-text);
+            line-height: 1.6;
+            scroll-snap-type: y proximity;
+        }
+
+        /* Add scroll snap points to major sections */
+        .hero-section,
+        .menu-section,
+        .about-section,
+        .contact-section {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        /* Enhanced Typography */
+        h1, h2, h3, h4, h5, h6,
+        .hero-title,
+        .menu-title,
+        .about-title,
+        .contact-title,
+        .footer-section h3,
+        .modal-header h2,
+        .category-btn,
+        .nav-container .logo a {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
         .explore-menu-btn {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 12px 30px;
-            background: linear-gradient(45deg, #FF6B6B, #FFB75E);
+            gap: 12px;
+            padding: 14px 34px;
+            background: linear-gradient(45deg, var(--color-primary-dark), var(--color-accent));
             color: white;
             text-decoration: none;
-            border-radius: 25px;
+            border-radius: 30px;
             font-weight: 500;
-            transition: all 0.3s ease;
+            transition: var(--transition-smooth);
             border: none;
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.2);
+            position: relative;
+            overflow: hidden;
         }
         
         .explore-menu-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.35);
+        }
+        
+        .explore-menu-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            transition: var(--transition-smooth);
+            transform: translateX(-100%);
+        }
+        
+        .explore-menu-btn:hover::after {
+            transform: translateX(100%);
         }
         
         .explore-menu-btn i {
             margin-left: 5px;
-            transition: transform 0.3s ease;
+            transition: var(--transition-smooth);
         }
         
         .explore-menu-btn:hover i {
-            transform: translateX(5px);
+            transform: translateX(8px);
         }
     </style>
+    <link rel="stylesheet" href="css/theme-colors.css">
     <link rel="stylesheet" href="css/modern-style.css">
     <link rel="stylesheet" href="css/new-style.css">
     <link rel="stylesheet" href="css/preloader.css">
     <link rel="stylesheet" href="css/contact-style.css">
     <link rel="stylesheet" href="css/navbar-modern.css">
-    <link rel="stylesheet" href="css/cart.css">
-    <link rel="stylesheet" href="css/cart-simple-new.css">
-    <link rel="stylesheet" href="css/orders-modal.css">
+    <link rel="stylesheet" href="css/navbar-glass.css">
+    <link rel="stylesheet" href="css/navbar-transition.css">
+    <link rel="stylesheet" href="css/navbar-content-contrast.css">
+    <link rel="stylesheet" href="css/enhanced-modals.css">
     <link rel="stylesheet" href="css/cart-notifications.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/sections.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/hero.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/quality-improvements.css">
+    <link rel="stylesheet" href="css/enhanced-cart.css">
+    <link rel="stylesheet" href="css/enhanced-modals-header.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="images/logo.png">
     <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
  
-<div id="pre-loader"></div>
+<div id="pre-loader">
+        <img src="images/preloader.gif" alt="Loading...">
+    </div>
 
     <nav class="navbar">
         <div class="nav-container">
@@ -93,7 +174,7 @@
                 </button>
                 <div class="logo">
                     <img src="images/logo.png" alt="K-Food Logo" class="nav-logo">
-                    <a href="#home">K-Food Delight</a>
+                    <a href="#home">K-Food Delights</a>
                 </div>
             </div>
 
@@ -208,6 +289,13 @@
 <?php endif; ?>
 
 <div class="hero-section" id="home">
+    <div class="hero-background">
+        <video autoplay loop muted playsinline poster="images/hero-bg.jpg">
+            <source src="videos/vid-bg.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="overlay"></div>
+    </div>
     <div class="hero-content">
         <h1 class="hero-title">K-FOOD DELIGHTS</h1>
         <p class="hero-subtitle">Experience the perfect blend of traditional flavors and modern creativity</p>
@@ -222,11 +310,24 @@
    
     <section class="menu-section" id="order">
         <div class="menu-container">
-            <h2 class="menu-title">
-                <i class="fas fa-utensils"></i>
-                Our Menu
-            </h2>
-            <p class="menu-subtitle">Discover our selection of delicious K-FOOD DELIGHTS</p>
+            <div class="section-header">
+                <h2 class="menu-title">
+                    <i class="fas fa-utensils"></i>
+                    Our Menu
+                </h2>
+                <p class="menu-subtitle">Discover our selection of delicious K-FOOD DELIGHTS</p>
+                <div class="title-decoration">
+                    <span class="line"></span>
+                    <i class="fas fa-star"></i>
+                    <span class="line"></span>
+                </div>
+            </div>
+            
+            <!-- Search bar: matches Kfood Delights style -->
+            <div class="search-container">
+                <input id="productSearch" class="search-input" type="search" placeholder="Search products..." aria-label="Search products">
+                <span class="clear-search" aria-label="Clear search"></span>
+            </div>
             
             <div class="menu-categories">
                 <button class="category-btn active" data-category="all">Best Sellers</button>
@@ -254,7 +355,16 @@
             ?>
             <div class="product-card" data-id="<?php echo $row['id']; ?>" data-category="<?php echo $category_class; ?>">
                 <div class="product-image">
-                    <img src="uploaded_img/<?php echo $row['image']; ?>" alt="<?php echo htmlspecialchars($row['name']); ?>" />
+                    <?php 
+                        $imagePath = 'uploaded_img/' . $row['image'];
+                        $fallbackImage = 'images/product-placeholder.jpg';
+                        $imageUrl = file_exists($imagePath) ? $imagePath : $fallbackImage;
+                    ?>
+                    <img src="<?php echo $imageUrl; ?>" 
+                         alt="<?php echo htmlspecialchars($row['name']); ?>"
+                         loading="lazy"
+                         onerror="this.src='<?php echo $fallbackImage; ?>'"
+                         class="product-img" />
                     <?php if (isset($row['is_popular']) && $row['is_popular']): ?>
                         <div class="product-badge">Popular</div>
                     <?php endif; ?>
@@ -317,19 +427,37 @@
                 <i class="fas fa-envelope"></i>
                 Contact
             </h2>
-            <div class="contact-content simple-layout">
+            <div class="contact-content">
                 <div class="contact-info">
-                    <div class="contact-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <p>123 Philam, Quezon City</p>
-                    </div>
-                    <div class="contact-item">
-                        <i class="fas fa-phone"></i>
-                        <p>+63 912 345 6789</p>
-                    </div>
-                    <div class="contact-item">
-                        <i class="fas fa-envelope"></i>
-                        <p>info@kfooddelight.com</p>
+                    <div class="contact-grid">
+                        <div class="contact-item location-item">
+                            <div class="location-header">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <div class="location-text">
+                                    <h3>Our Location</h3>
+                                    <p>123 Philam, Quezon City</p>
+                                </div>
+                            </div>
+                            <div class="map-container">
+                                <iframe 
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3860.4013774815307!2d121.02153661527576!3d14.632700989779654!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397b7c755d3a56b%3A0x1c54ea704a228c06!2sPhilam%2C%20Quezon%20City%2C%20Metro%20Manila!5e0!3m2!1sen!2sph!4v1625641234567!5m2!1sen!2sph"
+                                    style="border:0;" 
+                                    allowfullscreen="" 
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade">
+                                </iframe>
+                            </div>
+                        </div>
+                        <div class="contact-details">
+                            <div class="contact-item">
+                                <i class="fas fa-phone"></i>
+                                <p>+63 912 345 6789</p>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <p>info@kfooddelight.com</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -356,9 +484,26 @@
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            <div id="cartItems" class="cart-items"></div>
+            <div id="cartItems" class="cart-items">
+                <!-- Empty cart message will be shown here when cart is empty -->
+                <div class="empty-cart" style="display: none;">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>Your cart is empty</p>
+                    <button class="explore-menu-btn" onclick="closeCartModal()">
+                        <i class="fas fa-utensils"></i>
+                        Explore Menu
+                    </button>
+                </div>
+            </div>
             <div class="cart-summary">
-                <div id="cartSubtotal"></div>
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal</span>
+                    <span class="summary-value" id="cartSubtotal">₱0.00</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span class="summary-label">Total</span>
+                    <span class="summary-value" id="cartTotal">₱0.00</span>
+                </div>
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <button id="checkoutBtn" class="checkout-btn">
                         <i class="fas fa-check"></i> Proceed to Checkout
@@ -383,9 +528,9 @@
                 <h3>K-Food Delight</h3>
                 <p>Experience the perfect blend of Korean and Filipino cuisine.</p>
                 <div class="social-links">
-                    <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.facebook.com/kfood.delight" target="_blank" class="social-link"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/kfood.delight" target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="https://ph.shp.ee/L1qVnut" target="_blank" class="social-link"><i class="fa-solid fa-shop"></i></a>
                 </div>
             </div>
             <div class="footer-section">
@@ -459,19 +604,79 @@
         }
     });
 
-    // Preloader
-    window.addEventListener('load', function() {
-        var loader = document.getElementById('pre-loader');
-        if (loader) {
-            loader.classList.add('fade-out');
+    // Enhanced Preloader
+    document.addEventListener("DOMContentLoaded", function() {
+        const loader = document.getElementById('pre-loader');
+        const minimumLoadTime = 1500; // 1.5 seconds minimum display time
+        const startTime = Date.now();
+
+        window.addEventListener('load', function() {
+            const currentTime = Date.now();
+            const elapsedTime = currentTime - startTime;
+            const remainingTime = Math.max(0, minimumLoadTime - elapsedTime);
+
             setTimeout(function() {
-                loader.style.display = 'none'; 
-            }, 1000); 
-        }
+                if (loader) {
+                    loader.classList.add('fade-out');
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 500);
+                }
+            }, remainingTime);
+        });
+
+        // Handle page transitions - but NOT for anchor links (same page navigation)
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (link && link.href && !link.target && !e.ctrlKey && !e.shiftKey) {
+                // Check if it's an anchor link (starts with #)
+                const href = link.getAttribute('href');
+                if (href && href.startsWith('#')) {
+                    // It's an anchor link, don't show preloader
+                    return;
+                }
+                
+                // Check if it's a link to the same page
+                const currentUrl = window.location.href.split('#')[0];
+                const linkUrl = link.href.split('#')[0];
+                if (currentUrl === linkUrl) {
+                    // Same page navigation, don't show preloader
+                    return;
+                }
+                
+                // It's a different page, show preloader
+                e.preventDefault();
+                loader.style.display = 'flex';
+                loader.classList.remove('fade-out');
+                
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 500);
+            }
+        });
     });
     </script>
 
     <script>
+        // Search functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('productSearch');
+            const clearButton = document.querySelector('.clear-search');
+
+            if (searchInput && clearButton) {
+                searchInput.addEventListener('input', function() {
+                    clearButton.style.display = this.value ? 'block' : 'none';
+                });
+
+                clearButton.addEventListener('click', function() {
+                    searchInput.value = '';
+                    clearButton.style.display = 'none';
+                    searchInput.dispatchEvent(new Event('input'));
+                    searchInput.focus();
+                });
+            }
+        });
+
         // Category filtering
         document.addEventListener('DOMContentLoaded', function() {
             const categoryButtons = document.querySelectorAll('.category-btn');
@@ -503,6 +708,47 @@
     </script>
 
     <style>
+        /* Product Image Optimizations */
+        .product-img {
+            width: 100%;
+            height: 200px; /* Fixed height for consistency */
+            object-fit: cover;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+            background-color: #f8f8f8; /* Light gray background while loading */
+        }
+
+        .product-img:not([src*="placeholder"]) {
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-img:not([src*="placeholder"]) {
+            transform: scale(1.05);
+        }
+
+        .product-image {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #f8f8f8, #ffffff);
+        }
+
+        .product-image::before {
+            content: "";
+            display: block;
+            padding-top: 75%; /* 4:3 Aspect ratio */
+        }
+
+        .product-image img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         /* Animation for products */
         .fade-in {
             animation: fadeIn 0.5s ease-in;
@@ -569,16 +815,175 @@
             color: white;
             box-shadow: 0 4px 12px rgba(255, 127, 80, 0.2);
         }
+
+        /* Custom search input styling */
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 35px 10px 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 2px rgba(255, 127, 80, 0.1);
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            font-size: 18px;
+            display: none;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+
+        .clear-search::before {
+            /* content: '×'; */
+        }
+
+        .clear-search:hover {
+            color: var(--color-primary);
+        }
+
+        /* Hide default clear button */
+        .search-input::-webkit-search-cancel-button,
+        .search-input::-ms-clear {
+            display: none;
+        }
     </style>
 
     <script src="js/cartItemTemplate.js"></script>
+    <!-- Product Detail Modal -->
+    <div id="productDetailModal" class="product-detail-modal">
+        <div class="product-modal-content">
+            <div class="product-modal-header">
+                <h2><i class="fas fa-utensils"></i> Product Details</h2>
+                <button class="modal-close-btn" onclick="closeProductModal()" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="product-modal-body">
+                <div class="modal-image-container">
+                    <img src="" alt="" class="modal-product-image" id="modalProductImage" loading="lazy">
+                </div>
+                <div class="modal-product-info">
+                    <h3 class="modal-product-name" id="modalProductName"></h3>
+                    <p class="modal-product-description" id="modalProductDescription"></p>
+                    <div class="modal-product-price" id="modalProductPrice"></div>
+                    <div class="modal-action-buttons">
+                        <button class="modal-add-to-cart" onclick="addToCartFromModal(this)" data-product-id="">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="js/cart-handler-new.js"></script>
     <script src="js/script.js"></script>
     <script src="js/smooth-scroll.js"></script>
     <script src="js/customer_PR.js"></script>
     <script src="js/orders-modal.js"></script>
     <script src="js/order-placement.js"></script>
+    <script src="js/menu-filter.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/navbar-scroll.js"></script>
+    <script src="js/navbar-transition.js"></script>
+
+    <script>
+    // Product Modal Functions
+    function showProductModal(productId, name, description, price, image) {
+        const modal = document.getElementById('productDetailModal');
+        const modalImage = document.getElementById('modalProductImage');
+        const modalName = document.getElementById('modalProductName');
+        const modalDescription = document.getElementById('modalProductDescription');
+        const modalPrice = document.getElementById('modalProductPrice');
+        const addToCartBtn = modal.querySelector('.modal-add-to-cart');
+
+        // Preload image
+        const img = new Image();
+        img.onload = function() {
+            modalImage.src = this.src;
+            modalImage.alt = name;
+            modal.style.display = 'block';
+            requestAnimationFrame(() => {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            });
+        };
+        img.src = 'uploaded_img/' + image;
+
+        modalName.textContent = name;
+        modalDescription.textContent = description || 'No description available';
+        modalPrice.textContent = '₱' + parseFloat(price).toFixed(2);
+        addToCartBtn.setAttribute('data-product-id', productId);
+    }
+
+    function closeProductModal() {
+        const modal = document.getElementById('productDetailModal');
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }, 300); // Match the CSS transition duration
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('productDetailModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeProductModal();
+        }
+    });
+
+    // Add click handlers to all product cards
+    document.addEventListener('DOMContentLoaded', function() {
+        const productCards = document.querySelectorAll('.product-card');
+        productCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Don't open modal if clicking the Add to Cart button
+                if (!e.target.classList.contains('add-to-cart-btn') && !e.target.closest('.add-to-cart-btn')) {
+                    const productId = this.getAttribute('data-id');
+                    const name = this.querySelector('.product-name').textContent;
+                    const description = this.querySelector('.product-description')?.textContent || 'No description available';
+                    const priceText = this.querySelector('.product-price').textContent;
+                    const price = parseFloat(priceText.replace('₱', ''));
+                    const image = this.querySelector('img').getAttribute('src').split('/').pop();
+
+                    showProductModal(productId, name, description, price, image);
+                }
+            });
+        });
+    });
+
+    function addToCartFromModal(button) {
+        const productId = button.getAttribute('data-product-id');
+        // Find the original add to cart button for this product
+        const originalButton = document.querySelector(`.product-card[data-id="${productId}"] .add-to-cart-btn`);
+        if (originalButton) {
+            originalButton.click(); // Trigger the click event on the original button
+        }
+        closeProductModal();
+    }
+    </script>
 
 </body>
 </html>

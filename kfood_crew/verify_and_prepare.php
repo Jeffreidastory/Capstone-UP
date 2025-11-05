@@ -26,48 +26,82 @@ $conn->begin_transaction();
 
 try {
     if ($action === 'verified') {
+        // Check current order status first
+        $checkStmt = $conn->prepare("SELECT o.status, o.method, pr.payment_status 
+                                     FROM orders o
+                                     LEFT JOIN payment_records pr ON pr.order_id = o.id
+                                     WHERE o.id = ?");
+        $checkStmt->bind_param("i", $orderId);
+        $checkStmt->execute();
+        $checkResult = $checkStmt->get_result();
+        $currentStatus = $checkResult->fetch_assoc();
+        
+        if (!$currentStatus) {
+            throw new Exception('Order not found');
+        }
+        
         // Update payment status in payment_records
         $updatePayment = $conn->prepare("UPDATE payment_records SET payment_status = 'verified' WHERE order_id = ?");
         $updatePayment->bind_param("i", $orderId);
-        $updatePayment->execute();
+        if (!$updatePayment->execute()) {
+            throw new Exception('Failed to update payment status: ' . $updatePayment->error);
+        }
 
         // Update order status to preparing
-        $updateOrder = $conn->prepare("UPDATE orders SET status = 'preparing' WHERE id = ? AND method = 'gcash' AND status = 'pending'");
+        $updateOrder = $conn->prepare("UPDATE orders SET status = 'preparing' WHERE id = ?");
         $updateOrder->bind_param("i", $orderId);
-        $updateOrder->execute();
-
-        if ($updateOrder->affected_rows > 0 && $updatePayment->affected_rows > 0) {
-            // Get customer ID and order details
-            $stmt = $conn->prepare("SELECT o.user_id, o.total_price, u.FirstName 
-                                  FROM orders o 
-                                  JOIN users u ON o.user_id = u.Id 
-                                  WHERE o.id = ?");
-            $stmt->bind_param("i", $orderId);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $orderDetails = $result->fetch_assoc();
-
-            // Commit the transaction immediately
-            $conn->commit();
-            header('Content-Type: application/json');
-            echo json_encode([
-                'success' => true, 
-                'message' => 'Payment verified and order status updated',
-                'redirect_url' => '../order_confirmation.php?order_id=' . $orderId
-            ]);
-        } else {
-            throw new Exception('Failed to update payment or order status');
+        if (!$updateOrder->execute()) {
+            throw new Exception('Failed to update order status: ' . $updateOrder->error);
         }
+
+        // Get customer ID and order details
+        $stmt = $conn->prepare("SELECT o.user_id, o.total_price, u.FirstName 
+                              FROM orders o 
+                              JOIN users u ON o.user_id = u.Id 
+                              WHERE o.id = ?");
+        $stmt->bind_param("i", $orderId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $orderDetails = $result->fetch_assoc();
+
+        // Commit the transaction
+        $conn->commit();
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true, 
+            'message' => 'Payment verified and order status updated',
+            'redirect_url' => '../order_confirmation.php?order_id=' . $orderId
+        ]);
     } else if ($action === 'rejected') {
+        // First check if payment record exists
+        $checkPayment = $conn->prepare("SELECT id, payment_status FROM payment_records WHERE order_id = ?");
+        $checkPayment->bind_param("i", $orderId);
+        $checkPayment->execute();
+        $paymentResult = $checkPayment->get_result();
+        
+        if ($paymentResult->num_rows === 0) {
+            throw new Exception('Payment record not found for this order');
+        }
+        
+        $paymentRecord = $paymentResult->fetch_assoc();
+        error_log("Order $orderId - Current payment status: " . $paymentRecord['payment_status']);
+        
         // Update payment status to rejected
         $updatePayment = $conn->prepare("UPDATE payment_records SET payment_status = 'rejected' WHERE order_id = ?");
         $updatePayment->bind_param("i", $orderId);
-        $updatePayment->execute();
+        if (!$updatePayment->execute()) {
+            throw new Exception('Failed to update payment status: ' . $updatePayment->error);
+        }
+        
+        $affectedRows = $updatePayment->affected_rows;
+        error_log("Order $orderId - Payment update affected rows: $affectedRows");
 
         // Update order status to cancelled
         $updateOrder = $conn->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?");
         $updateOrder->bind_param("i", $orderId);
-        $updateOrder->execute();
+        if (!$updateOrder->execute()) {
+            throw new Exception('Failed to update order status: ' . $updateOrder->error);
+        }
 
         // Get customer details for notification
         $stmt = $conn->prepare("SELECT o.user_id, u.FirstName 
@@ -79,12 +113,19 @@ try {
         $result = $stmt->get_result();
         $orderDetails = $result->fetch_assoc();
 
-        // Commit the transaction immediately
+        // Commit the transaction
         $conn->commit();
+        
+        error_log("Order $orderId - Payment rejected successfully");
+        
         header('Content-Type: application/json');
         echo json_encode([
             'success' => true, 
-            'message' => 'Payment rejected and order cancelled'
+            'message' => 'Payment rejected and order cancelled',
+            'debug' => [
+                'payment_record_id' => $paymentRecord['id'],
+                'affected_rows' => $affectedRows
+            ]
         ]);
     }
 } catch (Exception $e) {

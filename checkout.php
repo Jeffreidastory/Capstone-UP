@@ -45,9 +45,14 @@ $isProfileComplete = true; // Temporarily set to true for testing
     <title>Checkout - K-Food Delight</title>
     <link rel="stylesheet" href="css/modern-style.css">
     <link rel="stylesheet" href="css/navbar-modern.css">
+    <link rel="stylesheet" href="css/navbar-glass.css">
+    <link rel="stylesheet" href="css/navbar-transition.css">
+    <link rel="stylesheet" href="css/navbar-content-contrast.css">
     <link rel="stylesheet" href="css/cart.css">
     <link rel="stylesheet" href="css/cart-breakdown.css">
     <link rel="stylesheet" href="css/payment-verification.css">
+    <link rel="stylesheet" href="css/enhanced-cart.css">
+    <link rel="stylesheet" href="css/enhanced-checkout.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script nonce="<?php echo $nonce; ?>">
@@ -76,31 +81,49 @@ $isProfileComplete = true; // Temporarily set to true for testing
         }
     </script>
     <style>
+        :root {
+            --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-heading: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            --color-primary: #FF7F50;
+            --color-primary-dark: #FF6B6B;
+            --color-accent: #FFB75E;
+            --color-text: #2D3436;
+            --color-text-light: #636E72;
+            --shadow-soft: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(255,127,80,0.15);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
         /* Delivery Address Styles */
         select.form-control {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
+            padding: 12px;
+            border: 1px solid rgba(255, 127, 80, 0.2);
+            border-radius: 12px;
             font-size: 0.95rem;
-            background: #f8f9fa;
-            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            transition: var(--transition-smooth);
             margin-bottom: 10px;
+            font-family: var(--font-primary);
         }
 
         select.form-control:hover {
-            border-color: #ff6b6b;
+            border-color: var(--color-primary);
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-soft);
         }
 
         select.form-control:focus {
-            border-color: #ff6b6b;
+            border-color: var(--color-primary);
             outline: none;
-            box-shadow: 0 0 0 3px rgba(255,107,107,0.1);
+            box-shadow: 0 0 0 3px rgba(255,127,80,0.1);
+            background: #fff;
         }
 
         select.form-control.error {
             border-color: #ff4444;
-            background-color: #fff8f8;
+            background-color: rgba(255, 68, 68, 0.05);
         }
 
         select.form-control:invalid {

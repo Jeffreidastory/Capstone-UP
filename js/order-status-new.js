@@ -34,7 +34,7 @@ function showPaymentVerification(orderId) {
     document.body.style.cursor = 'wait';
     
     // Fetch payment details
-    fetch(`../get_payment_details.php?order_id=${orderId}`)
+    fetch(`get_payment_details.php?order_id=${orderId}`)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
@@ -45,7 +45,7 @@ function showPaymentVerification(orderId) {
                 if (data.screenshot_url) {
                     // Log for debugging
                     console.log('Payment details:', data.debug_info);
-                    screenshotImg.src = '../' + data.screenshot_url;
+                    screenshotImg.src = data.screenshot_url;
                     screenshotImg.style.display = 'block';
                     
                     // Add error handler for image loading
@@ -172,35 +172,6 @@ function filterOrders(status) {
         const paymentMethod = order.querySelector('.payment-method')?.textContent.toLowerCase() || '';
         const isGcash = paymentMethod.includes('gcash');
         const isCOD = !isGcash;
-
-        if (status === 'all') {
-            order.style.display = 'block';
-        } else if (status === 'needs-verification') {
-            // Show only pending GCash payments
-            order.style.display = (orderStatus === 'pending' && isGcash) ? 'block' : 'none';
-        } else if (status === 'pending') {
-            // Show only pending COD payments
-            order.style.display = (orderStatus === 'pending' && isCOD) ? 'block' : 'none';
-        } else {
-            order.style.display = orderStatus === status ? 'block' : 'none';
-        }
-    });
-
-    // Update active filter button
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.status === status);
-    });
-}
-
-// Filter orders function
-function filterOrders(status) {
-    const orders = document.querySelectorAll('.order-card');
-    
-    orders.forEach(order => {
-        const orderStatus = order.dataset.status;
-        const paymentMethod = order.querySelector('.payment-method')?.textContent.toLowerCase() || '';
-        const isGcash = paymentMethod.includes('gcash');
-        const isCOD = !isGcash;
         
         let shouldDisplay = false;
         
@@ -216,8 +187,24 @@ function filterOrders(status) {
                 // Show only pending COD payments
                 shouldDisplay = orderStatus === 'pending' && isCOD;
                 break;
+            case 'completed':
+                // Show only completed orders
+                shouldDisplay = orderStatus === 'completed';
+                break;
+            case 'cancelled':
+                // Show only cancelled orders
+                shouldDisplay = orderStatus === 'cancelled';
+                break;
+            case 'preparing':
+                // Show only preparing orders
+                shouldDisplay = orderStatus === 'preparing';
+                break;
+            case 'out for delivery':
+                // Show only out for delivery orders
+                shouldDisplay = orderStatus === 'out for delivery';
+                break;
             default:
-                // For preparing and out for delivery
+                // For any other status
                 shouldDisplay = orderStatus === status;
         }
         
@@ -287,5 +274,85 @@ function updateStatus(orderId, newStatus) {
     .catch(error => {
         console.error('Error:', error);
         showNotification('Error', error.message, 'error');
+    });
+}
+
+// Function to show delivery tracking modal
+function showDeliveryModal(orderId) {
+    const modal = document.getElementById('deliveryTrackingModal');
+    document.getElementById('deliveryOrderId').value = orderId;
+    
+    // Reset form
+    document.getElementById('deliveryTrackingForm').reset();
+    document.getElementById('deliveryOrderId').value = orderId;
+    
+    modal.style.display = 'block';
+}
+
+// Function to close delivery tracking modal
+function closeDeliveryModal() {
+    const modal = document.getElementById('deliveryTrackingModal');
+    modal.style.display = 'none';
+    document.getElementById('deliveryTrackingForm').reset();
+}
+
+// Function to submit delivery tracking
+function submitDeliveryTracking() {
+    const form = document.getElementById('deliveryTrackingForm');
+    const submitBtn = document.getElementById('submitDeliveryBtn');
+    
+    // Validate form
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    // Get form data
+    const formData = {
+        order_id: document.getElementById('deliveryOrderId').value,
+        plate_number: document.getElementById('plateNumber').value.trim(),
+        transaction_number: document.getElementById('transactionNumber').value.trim(),
+        tracking_link: document.getElementById('trackingLink').value.trim(),
+        driver_name: document.getElementById('driverName').value.trim(),
+        driver_contact: document.getElementById('driverContact').value.trim()
+    };
+    
+    // Disable submit button
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+    document.body.style.cursor = 'wait';
+    
+    // Submit data
+    fetch('save_delivery_tracking.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeDeliveryModal();
+            showNotification('Success', data.message, 'success');
+            
+            // Reload page after short delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            throw new Error(data.message || 'Failed to save delivery tracking');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error', error.message, 'error');
+        
+        // Re-enable button
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-check"></i> Mark Out for Delivery';
+    })
+    .finally(() => {
+        document.body.style.cursor = 'default';
     });
 }

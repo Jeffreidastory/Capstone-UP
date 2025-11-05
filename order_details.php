@@ -22,6 +22,15 @@ if (!$order) {
     exit();
 }
 
+// Fetch delivery tracking information
+$delivery_tracking = null;
+if ($order['status'] == 'out for delivery' || $order['status'] == 'completed') {
+    $tracking_stmt = $conn->prepare("SELECT * FROM delivery_tracking WHERE order_id = ?");
+    $tracking_stmt->bind_param("i", $order_id);
+    $tracking_stmt->execute();
+    $delivery_tracking = $tracking_stmt->get_result()->fetch_assoc();
+}
+
 // Parse items from item_name field
 $items = array();
 $lines = explode("\n", $order['item_name']);
@@ -72,8 +81,9 @@ $currentStatusIndex = array_search(strtolower($order['status']), $statusOrder);
         <i class="fas fa-arrow-left"></i> Back to Home
     </a>
     
-    <div class="order-details">
-        <div class="order-card">
+    <div class="order-details-container">
+        <div class="order-details">
+            <div class="order-card">
             <div class="order-header">
                 <div class="order-title">
                     <h1>Order #<?php echo str_pad($order['id'], 5, '0', STR_PAD_LEFT); ?></h1>
@@ -159,18 +169,94 @@ $currentStatusIndex = array_search(strtolower($order['status']), $statusOrder);
             </div>
         </div>
 
-    
+                <?php if ($order['status'] === 'Out for Delivery'): ?>
+                <form method="POST" style="text-align: right;">
+                    <button type="submit" name="complete_order" class="complete-order-btn">
+                        Mark as Received
+                    </button>
+                </form>
+                <?php endif; ?>
+            </div>
+        </div>
 
-        <?php if ($order['status'] === 'Out for Delivery'): ?>
-        <form method="POST" style="text-align: right;">
-            <button type="submit" name="complete_order" class="complete-order-btn">
-                Mark as Received
-            </button>
-        </form>
+        <?php if ($delivery_tracking): ?>
+        <div class="delivery-tracking-sidebar">
+            <div class="tracking-container">
+                <h2><i class="fas fa-truck"></i> Delivery Tracking</h2>
+                <div class="tracking-card">
+                    <div class="tracking-grid">
+                        <div class="tracking-item">
+                            <label><i class="fas fa-car"></i> Vehicle Plate Number:</label>
+                            <p class="tracking-value"><?php echo htmlspecialchars($delivery_tracking['plate_number']); ?></p>
+                        </div>
+                        <div class="tracking-item">
+                            <label><i class="fas fa-receipt"></i> Transaction Number:</label>
+                            <p class="tracking-value"><?php echo htmlspecialchars($delivery_tracking['transaction_number']); ?></p>
+                        </div>
+                        
+                        <?php if (!empty($delivery_tracking['driver_name'])): ?>
+                        <div class="tracking-item">
+                            <label><i class="fas fa-user"></i> Driver Name:</label>
+                            <p class="tracking-value"><?php echo htmlspecialchars($delivery_tracking['driver_name']); ?></p>
+                        </div>
+                        <?php endif; ?>
+                        
+                        <?php if (!empty($delivery_tracking['driver_contact'])): ?>
+                        <div class="tracking-item">
+                            <label><i class="fas fa-phone"></i> Driver Contact:</label>
+                            <p class="tracking-value">
+                                <a href="tel:<?php echo htmlspecialchars($delivery_tracking['driver_contact']); ?>">
+                                    <?php echo htmlspecialchars($delivery_tracking['driver_contact']); ?>
+                                </a>
+                            </p>
+                        </div>
+                        <?php endif; ?>
+                        
+                        <?php if (!empty($delivery_tracking['tracking_link'])): ?>
+                        <div class="tracking-item full-width">
+                            <label><i class="fas fa-link"></i> Live Tracking:</label>
+                            <p class="tracking-value">
+                                <a href="<?php echo htmlspecialchars($delivery_tracking['tracking_link']); ?>" 
+                                   target="_blank" class="tracking-link">
+                                    <i class="fas fa-external-link-alt"></i> Track Your Delivery
+                                </a>
+                            </p>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <div class="tracking-footer">
+                        <i class="fas fa-clock"></i> 
+                        Last Updated: <?php echo date('M d, Y h:i A', strtotime($delivery_tracking['updated_at'])); ?>
+                    </div>
+                </div>
+            </div>
+        </div>
         <?php endif; ?>
     </div>
 
     <script>
+    // Auto-refresh order status every 5 seconds
+    let currentStatus = '<?php echo strtolower($order['status']); ?>';
+    
+    function checkOrderStatus() {
+        fetch(`check_order_status.php?id=<?php echo $order_id; ?>`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.status !== currentStatus) {
+                    // Status has changed, reload the page
+                    console.log('Status changed from', currentStatus, 'to', data.status);
+                    location.reload();
+                }
+            })
+            .catch(error => console.error('Error checking status:', error));
+    }
+    
+    // Check status every 5 seconds if order is not completed
+    if (currentStatus !== 'completed' && currentStatus !== 'cancelled') {
+        setInterval(checkOrderStatus, 5000);
+    }
+    
     // Optional: Add animations for status changes
     document.addEventListener('DOMContentLoaded', function() {
         const statusPoints = document.querySelectorAll('.status-point');

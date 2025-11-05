@@ -1,7 +1,15 @@
 <?php
+// Enable error reporting for debugging (disable in production)
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 require_once 'connect.php';
 require_once 'Session.php';
+
+// Check if we're on localhost
+$is_localhost = ($_SERVER['SERVER_NAME'] == 'localhost' || $_SERVER['SERVER_ADDR'] == '127.0.0.1' || $_SERVER['SERVER_ADDR'] == '::1');
 
 require_once __DIR__ . '/phpmailer/src/Exception.php';
 require_once __DIR__ . '/phpmailer/src/PHPMailer.php';
@@ -42,12 +50,16 @@ function generateOTP() {
 }
 
 if(isset($_POST["submit"])) {
-    $firstName = mysqli_real_escape_string($conn, $_POST["firstName"]);
-    $lastName = mysqli_real_escape_string($conn, $_POST["lastName"]);
-    $username = mysqli_real_escape_string($conn, $_POST["username"]);
-    $email = mysqli_real_escape_string($conn, $_POST["email"]);
-    $password = $_POST["password"];
-    $confirmPassword = $_POST["confirmPassword"];
+    // Add error handling
+    if (!$conn) {
+        $error = "Database connection error. Please try again later.";
+    } else {
+        $firstName = mysqli_real_escape_string($conn, $_POST["firstName"]);
+        $lastName = mysqli_real_escape_string($conn, $_POST["lastName"]);
+        $username = mysqli_real_escape_string($conn, $_POST["username"]);
+        $email = mysqli_real_escape_string($conn, $_POST["email"]);
+        $password = $_POST["password"];
+        $confirmPassword = $_POST["confirmPassword"];
     
     // Password validation
     $passwordErrors = [];
@@ -113,11 +125,16 @@ if(isset($_POST["submit"])) {
                 // Generate and store OTP
                 $otp = generateOTP();
                 
-                // Store OTP in database
-                $otpStmt = $conn->prepare("INSERT INTO otp_codes (email, otp_code, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))");
-                $otpStmt->bind_param("ss", $email, $otp);
+                // Store OTP in database (delete any existing unverified OTP for this email first)
+                $conn->query("DELETE FROM otp_codes WHERE email = '" . $conn->real_escape_string($email) . "' AND verified = 0");
                 
-                if($otpStmt->execute()) {
+                $otpStmt = $conn->prepare("INSERT INTO otp_codes (email, otp_code, expires_at, verified) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE), 0)");
+                if (!$otpStmt) {
+                    $error = "Database error. Please try again later. Error: " . $conn->error;
+                } else {
+                    $otpStmt->bind_param("ss", $email, $otp);
+                    
+                    if($otpStmt->execute()) {
                     // Store user data in session temporarily
                     $_SESSION['temp_user_data'] = [
                         'firstName' => $firstName,
@@ -133,7 +150,7 @@ if(isset($_POST["submit"])) {
                     
                     try {
                         // Server settings
-                        $mail->SMTPDebug = 0;  // Disable debug output for production
+                        $mail->SMTPDebug = 0;  // Disable debug output
                         $mail->isSMTP();
                         $mail->Host = 'smtp.gmail.com';
                         $mail->SMTPAuth = true;
@@ -144,16 +161,14 @@ if(isset($_POST["submit"])) {
                         $mail->CharSet = 'UTF-8';
                         
                         // Set additional parameters
-                        $mail->Timeout = 60; // Set timeout to 60 seconds
-                        $mail->AuthType = 'LOGIN';
-                        $mail->SMTPKeepAlive = true; // Keep the connection alive
+                        $mail->Timeout = 30; // Reduced timeout
                         
-                        // Set the mailer to throw exceptions on error
+                        // Simplified SSL options for better compatibility
                         $mail->SMTPOptions = array(
                             'ssl' => array(
-                                'verify_peer' => true,
-                                'verify_peer_name' => true,
-                                'allow_self_signed' => false
+                                'verify_peer' => false,
+                                'verify_peer_name' => false,
+                                'allow_self_signed' => true
                             )
                         );
 
@@ -162,21 +177,46 @@ if(isset($_POST["submit"])) {
 
                         $mail->isHTML(true);
                         $mail->Subject = 'Email Verification - K-Food Delight';
-                        $mail->Body = "Your verification code is: <b>{$otp}</b><br>This code will expire in 10 minutes.";
+                        $mail->Body = "
+                            <div style='font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;'>
+                                <div style='max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px;'>
+                                    <h2 style='color: #ff6b6b; text-align: center;'>K-Food Delight</h2>
+                                    <h3 style='color: #333;'>Email Verification</h3>
+                                    <p style='font-size: 16px; color: #555;'>Thank you for registering with K-Food Delight!</p>
+                                    <p style='font-size: 16px; color: #555;'>Your verification code is:</p>
+                                    <div style='background-color: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px; margin: 20px 0;'>
+                                        <h1 style='color: #ff6b6b; margin: 0; font-size: 36px; letter-spacing: 5px;'>{$otp}</h1>
+                                    </div>
+                                    <p style='font-size: 14px; color: #888;'>This code will expire in 10 minutes.</p>
+                                    <p style='font-size: 14px; color: #888;'>If you didn't request this code, please ignore this email.</p>
+                                </div>
+                            </div>
+                        ";
+                        $mail->AltBody = "Your verification code is: {$otp}. This code will expire in 10 minutes.";
 
-                        $mail->send();
-                        $success = "Please check your email for verification code.";
-                        // Set flag to show OTP form
-                        $showOTPForm = true;
+                        if ($mail->send()) {
+                            $success = "Please check your email for verification code.";
+                            // Set flag to show OTP form
+                            $showOTPForm = true;
+                        } else {
+                            throw new Exception("Mail send failed");
+                        }
                     } catch (Exception $e) {
                         // Log the error for debugging
                         error_log("Mailer Error: " . $e->getMessage());
                         
-                        // Set a user-friendly error message
-                        if (strpos($e->getMessage(), 'authenticate') !== false) {
-                            $error = "Email system temporarily unavailable. Please try again later.";
+                        // Show detailed error in localhost for debugging
+                        if ($is_localhost) {
+                            $error = "Failed to send email. Error: " . $e->getMessage() . "<br>Please check if your Gmail credentials are correct and 2-Step Verification is enabled with App Password.";
                         } else {
-                            $error = "Failed to send verification code. Please try again.";
+                            // User-friendly message for production
+                            if (strpos($e->getMessage(), 'authenticate') !== false || strpos($e->getMessage(), 'Username and Password not accepted') !== false) {
+                                $error = "Email system configuration error. Please contact support.";
+                            } else if (strpos($e->getMessage(), 'Connection') !== false || strpos($e->getMessage(), 'timed out') !== false) {
+                                $error = "Unable to connect to email server. Please try again later.";
+                            } else {
+                                $error = "Failed to send verification code. Please try again.";
+                            }
                         }
                         
                         // Clear any partial progress
@@ -184,11 +224,13 @@ if(isset($_POST["submit"])) {
                             $conn->query("DELETE FROM otp_codes WHERE email = '" . $conn->real_escape_string($email) . "' AND verified = 0");
                         }
                     }
-                } else {
-                    $error = "Registration failed. Please try again.";
+                    } else {
+                        $error = "Failed to store OTP. Please try again.";
+                    }
                 }
             }
         }
+    }
     }
 }
 ?>
@@ -419,6 +461,262 @@ if(isset($_POST["submit"])) {
             text-decoration: none;
         }
 
+        /* Terms Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .terms-modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 95%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.4s ease;
+            margin: auto;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-header h2 {
+            color: white;
+            font-size: 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .modal-header h2 i {
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .terms-modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: calc(90vh - 200px);
+        }
+
+        .terms-modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terms-modal-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .terms-modal-body::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .terms-modal-body::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .terms-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .terms-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .terms-section h3 {
+            color: #667eea;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .terms-section h3 i {
+            font-size: 1.4rem;
+            color: #764ba2;
+        }
+
+        .terms-section p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .terms-section a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .terms-section a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .contact-list {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0 0 0;
+        }
+
+        .contact-list li {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .contact-list li:hover {
+            transform: translateX(5px);
+        }
+
+        .contact-list li i {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .accept-terms-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .accept-terms-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(45deg, #764ba2, #667eea);
+        }
+
+        .accept-terms-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .terms-modal-content {
+                width: 95%;
+                max-height: 85vh;
+            }
+
+            .modal-header {
+                padding: 1rem 1.5rem;
+            }
+
+            .modal-header h2 {
+                font-size: 1.2rem;
+            }
+
+            .terms-modal-body {
+                padding: 1.5rem;
+            }
+
+            .terms-section {
+                padding: 1rem;
+            }
+
+            .terms-section h3 {
+                font-size: 1.1rem;
+            }
+        }
+
         /* Verification Messages */
         .verification-message {
             padding: 1rem;
@@ -526,7 +824,7 @@ if(isset($_POST["submit"])) {
             <div class="terms">
                 <label class="remember-me">
                     <input type="checkbox" name="terms" id="terms" required>
-                    <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                    <span>I agree to the <a href="#" id="openTermsModal">Terms and Agreement for Data Usage</a></span>
                 </label>
             </div>
 
@@ -565,7 +863,105 @@ if(isset($_POST["submit"])) {
         </form>
     </div>
 
+    <!-- Terms and Conditions Modal -->
+    <div id="termsModal" class="modal" style="display: none;">
+        <div class="modal-content terms-modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-contract"></i> Terms and Agreement for Data Usage</h2>
+                <button class="close-btn" id="closeTermsModal" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body terms-modal-body">
+                <div class="terms-section">
+                    <h3><i class="fas fa-shield-alt"></i> Data Collection</h3>
+                    <p>By using the K-Food Delight online ordering system, you agree to the collection and use of your personal information as described below. We collect only the necessary data such as your name, contact number, email, delivery address, and order details to process and deliver your orders efficiently.</p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-database"></i> Data Usage</h3>
+                    <p>Your information is used solely for order processing, communication, and improving our services. We value your privacy and will never sell or share your personal data with third parties for marketing purposes.</p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-lock"></i> Data Security</h3>
+                    <p>All personal data is stored securely and accessible only to authorized personnel. Our system uses security measures to protect your information from unauthorized access or misuse.</p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-user-edit"></i> Your Rights</h3>
+                    <p>You may request to review, update, or delete your personal data at any time by contacting us at <a href="mailto:support@kfooddelight.com">support@kfooddelight.com</a>.</p>
+                </div>
+
+                <div class="terms-section">
+                    <h3><i class="fas fa-check-circle"></i> Agreement</h3>
+                    <p>By creating an account or placing an order, you confirm that you have read, understood, and agreed to this Terms and Agreement for Data Usage.</p>
+                </div>
+
+                <div class="terms-section contact-section">
+                    <h3><i class="fas fa-phone-alt"></i> Contact Us</h3>
+                    <p>For any questions or concerns, you may contact us at:</p>
+                    <ul class="contact-list">
+                        <li><i class="fas fa-envelope"></i> <a href="mailto:support@kfooddelight.com">support@kfooddelight.com</a></li>
+                        <li><i class="fas fa-phone"></i> <a href="tel:+639123456789">+63 912 345 6789</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="accept-terms-btn" id="acceptTermsBtn">
+                    <i class="fas fa-check"></i> I Accept
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // Terms Modal Handling
+        const termsModal = document.getElementById('termsModal');
+        const openTermsModalBtn = document.getElementById('openTermsModal');
+        const closeTermsModalBtn = document.getElementById('closeTermsModal');
+        const acceptTermsBtn = document.getElementById('acceptTermsBtn');
+        const termsCheckbox = document.getElementById('terms');
+
+        // Open modal
+        openTermsModalBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            termsModal.style.display = 'flex';
+            termsModal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Close modal
+        function closeTermsModal() {
+            termsModal.classList.remove('show');
+            setTimeout(() => {
+                termsModal.style.display = 'none';
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        closeTermsModalBtn.addEventListener('click', closeTermsModal);
+
+        // Close modal when clicking outside
+        termsModal.addEventListener('click', function(e) {
+            if (e.target === termsModal) {
+                closeTermsModal();
+            }
+        });
+
+        // Accept terms button
+        acceptTermsBtn.addEventListener('click', function() {
+            termsCheckbox.checked = true;
+            closeTermsModal();
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && termsModal.style.display === 'flex') {
+                closeTermsModal();
+            }
+        });
+
         // OTP Handling
         document.querySelectorAll('.otp-input').forEach(input => {
             // Handle input events
@@ -622,17 +1018,29 @@ if(isset($_POST["submit"])) {
                 },
                 body: `verify_otp=1&otp=${otp}`
             })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Registration successful!');
-                    window.location.href = 'loginpage.php';
-                } else {
-                    alert(data.message);
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.text();
+            })
+            .then(text => {
+                try {
+                    const data = JSON.parse(text);
+                    if (data.success) {
+                        alert('Registration successful!');
+                        window.location.href = 'loginpage.php';
+                    } else {
+                        alert(data.message || 'Verification failed. Please try again.');
+                    }
+                } catch (e) {
+                    console.error('Response text:', text);
+                    alert('Server error. Please try again. Error: ' + text.substring(0, 100));
                 }
             })
             .catch(error => {
-                alert('An error occurred. Please try again.');
+                console.error('Error:', error);
+                alert('An error occurred. Please try again. ' + error.message);
             });
         });
 

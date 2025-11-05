@@ -16,12 +16,13 @@ $query = "SELECT o.*,
           FROM orders o
           LEFT JOIN users u ON o.user_id = u.Id
           LEFT JOIN payment_records pr ON o.id = pr.order_id
-          WHERE o.status != 'completed' AND o.status != 'cancelled'
           ORDER BY CASE 
               WHEN o.status = 'pending' THEN 1
               WHEN o.status = 'preparing' THEN 2
               WHEN o.status = 'out for delivery' THEN 3
-              ELSE 4
+              WHEN o.status = 'completed' THEN 4
+              WHEN o.status = 'cancelled' THEN 5
+              ELSE 6
           END, o.order_time DESC";
 $result = $conn->query($query);
 $orders = [];
@@ -708,6 +709,39 @@ while ($row = $result->fetch_assoc()) {
             container.id = 'notifications-container';
             document.body.appendChild(container);
         }
+
+        // Real-time order updates - Check for new orders every 3 seconds
+        let lastOrderCount = 0;
+        let isInitialized = false;
+        
+        // Initialize current order count
+        document.addEventListener('DOMContentLoaded', function() {
+            lastOrderCount = document.querySelectorAll('.order-card').length;
+            isInitialized = true;
+            console.log('Initial order count:', lastOrderCount);
+        });
+
+        function checkForNewOrders() {
+            fetch('get_orders_update.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && isInitialized) {
+                        const currentOrderCount = data.order_count;
+                        
+                        console.log('Checking orders - Current:', lastOrderCount, 'New:', currentOrderCount);
+                        
+                        // If order count changed, reload to show updates
+                        if (currentOrderCount !== lastOrderCount) {
+                            console.log('Order count changed! Reloading...');
+                            location.reload();
+                        }
+                    }
+                })
+                .catch(error => console.error('Error checking for updates:', error));
+        }
+
+        // Check for new orders every 3 seconds
+        setInterval(checkForNewOrders, 3000);
     </script>
 </head>
 <body>
@@ -753,6 +787,12 @@ while ($row = $result->fetch_assoc()) {
                     </button>
                     <button class="filter-btn" data-status="out for delivery">
                         <i class="fas fa-motorcycle"></i> Out for Delivery
+                    </button>
+                    <button class="filter-btn" data-status="completed">
+                        <i class="fas fa-check-circle"></i> Completed
+                    </button>
+                    <button class="filter-btn" data-status="cancelled">
+                        <i class="fas fa-times-circle"></i> Cancelled
                     </button>
                 </div>
             </div>
@@ -821,8 +861,8 @@ while ($row = $result->fetch_assoc()) {
                                     <i class="fas fa-utensils"></i> Start Preparing
                                 </button>
                             <?php elseif ($order['status'] == 'preparing'): ?>
-                                <button class="btn btn-success" onclick="updateStatus(<?php echo $order['id']; ?>, 'out for delivery')">
-                                    <i class="fas fa-motorcycle"></i> Mark Out for Delivery
+                                <button class="btn btn-success" onclick="showDeliveryModal(<?php echo $order['id']; ?>)">
+                                    <i class="fas fa-motorcycle"></i> MARK OUT FOR DELIVERY
                                 </button>
                             <?php endif; ?>
                         </div>
@@ -869,6 +909,60 @@ while ($row = $result->fetch_assoc()) {
                 </button>
                 <button class="btn btn-success" id="verifyPaymentBtn" onclick="handlePayment('verified')">
                     <i class="fas fa-check-double"></i> VERIFY & START PREPARING
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Tracking Modal -->
+    <div id="deliveryTrackingModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4><i class="fas fa-truck"></i> Mark Out for Delivery</h4>
+                <span class="close" onclick="closeDeliveryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="deliveryTrackingForm">
+                    <input type="hidden" id="deliveryOrderId" name="order_id">
+                    
+                    <div class="form-group">
+                        <label for="plateNumber"><i class="fas fa-car"></i> Plate Number <span class="required">*</span></label>
+                        <input type="text" id="plateNumber" name="plate_number" class="form-control" 
+                               placeholder="e.g. ABC-1234" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transactionNumber"><i class="fas fa-receipt"></i> Transaction Number <span class="required">*</span></label>
+                        <input type="text" id="transactionNumber" name="transaction_number" class="form-control" 
+                               placeholder="e.g. TXN-20231105-001" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trackingLink"><i class="fas fa-link"></i> Tracking Link (Optional)</label>
+                        <input type="url" id="trackingLink" name="tracking_link" class="form-control" 
+                               placeholder="https://tracking.example.com/track?id=123">
+                        <small class="form-text">Provide a link for customers to track their delivery</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="driverName"><i class="fas fa-user"></i> Driver Name (Optional)</label>
+                        <input type="text" id="driverName" name="driver_name" class="form-control" 
+                               placeholder="e.g. Juan Dela Cruz">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="driverContact"><i class="fas fa-phone"></i> Driver Contact (Optional)</label>
+                        <input type="tel" id="driverContact" name="driver_contact" class="form-control" 
+                               placeholder="e.g. 09123456789">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDeliveryModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-success" id="submitDeliveryBtn" onclick="submitDeliveryTracking()">
+                    <i class="fas fa-check"></i> Mark Out for Delivery
                 </button>
             </div>
         </div>
@@ -1090,6 +1184,33 @@ while ($row = $result->fetch_assoc()) {
 
         .btn-danger:hover {
             background-color: #dc2626;
+        }
+
+        /* Form Control Styles */
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-text {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .required {
+            color: #ef4444;
         }
     </style>
 

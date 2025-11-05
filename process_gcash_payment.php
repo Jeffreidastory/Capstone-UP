@@ -80,7 +80,7 @@ try {
     // Insert payment record into payment_records table
     $stmt = $conn->prepare("INSERT INTO payment_records (
         order_id, 
-        e_wallet, 
+        `e-wallet`, 
         reference_number, 
         payment_proof, 
         payment_status, 
@@ -95,7 +95,7 @@ try {
         CURRENT_TIMESTAMP, 
         CURRENT_TIMESTAMP
     ) ON DUPLICATE KEY UPDATE
-        e_wallet = 'GCash',
+        `e-wallet` = 'GCash',
         reference_number = ?,
         payment_proof = ?,
         payment_status = 'pending_verification',

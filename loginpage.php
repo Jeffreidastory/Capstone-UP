@@ -133,6 +133,10 @@ if(isset($_POST["submit"])){
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php
+    define('INCLUDED_FROM_PAGE', true);
+    include 'includes/preloader.php';
+    ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: 'unsafe-inline'; script-src 'self' https: 'unsafe-inline'; style-src 'self' https: 'unsafe-inline' fonts.googleapis.com; font-src 'self' fonts.gstatic.com;">
     <title>Welcome Back - K-Food Delight</title>
@@ -204,7 +208,7 @@ if(isset($_POST["submit"])){
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>" id="loginForm" novalidate>
+        <form method="POST" action="login_handler.php" id="loginForm" novalidate>
             <div class="form-group">
                 <label for="username">Username</label>
                 <input type="text" id="username" name="username" required autocomplete="username"

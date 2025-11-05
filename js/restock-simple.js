@@ -5,11 +5,16 @@ function showRestockModal(productId, productName) {
     modal.className = 'restock-modal';
     modal.style.display = 'block';
 
-    // Set minimum date (90 days from now)
+    // Set date range: only 3 months from today
     const today = new Date();
     const minDate = new Date(today);
-    minDate.setDate(today.getDate() + 90);
+    minDate.setDate(today.getDate() + 1); // Tomorrow
     const minDateString = minDate.toISOString().split('T')[0];
+    
+    // Maximum date is 3 months (90 days) from today
+    const maxDate = new Date(today);
+    maxDate.setDate(today.getDate() + 90);
+    const maxDateString = maxDate.toISOString().split('T')[0];
 
     // Set modal content
     modal.innerHTML = `
@@ -34,9 +39,9 @@ function showRestockModal(productId, productName) {
                 </div>
                 <div class="form-group">
                     <label for="expiration_date">Expiration Date</label>
-                    <input type="date" id="expiration_date" name="expiration_date" min="${minDateString}" required>
+                    <input type="date" id="expiration_date" name="expiration_date" min="${minDateString}" max="${maxDateString}" required>
                     <div class="expiration-note">
-                        Must be at least 3 months (90 days) after today to prevent waste.
+                        Select a date within 3 months from today (up to 90 days).
                     </div>
                 </div>
                 <div class="modal-buttons">

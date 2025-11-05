@@ -2013,3 +2013,64 @@ Crinkles (1)
 )
 
 ----------------------------------------
+[2025-11-04 20:55:19] Successfully completed stock deduction for Order #135
+----------------------------------------
+[2025-11-04 20:56:21] Starting stock deduction for Order #135\nData: Array
+(
+    [items] => Sushi (2)
+    [total_products] => 2
+)
+
+----------------------------------------
+[2025-11-04 20:56:21] Processing item: Sushi (2)
+----------------------------------------
+[2025-11-04 20:56:21] Updating stock for Sushi\nData: Array
+(
+    [product_id] => 2
+    [current_stock] => 70
+    [quantity_to_deduct] => 2
+    [new_stock] => 68
+)
+
+----------------------------------------
+[2025-11-04 20:56:21] Recording stock history\nData: Array
+(
+    [type] => stock_out
+    [product_id] => 2
+    [quantity] => 2
+    [previous_stock] => 70
+    [new_stock] => 68
+)
+
+----------------------------------------
+[2025-11-04 20:56:21] Successfully completed stock deduction for Order #135
+----------------------------------------
+[2025-11-04 20:56:37] Starting stock deduction for Order #113\nData: Array
+(
+    [items] => fishda (1)
+    [total_products] => 1
+)
+
+----------------------------------------
+[2025-11-04 20:56:37] Processing item: fishda (1)
+----------------------------------------
+[2025-11-04 20:56:37] ERROR: Product not found: fishda\nData: Array
+(
+    [order_id] => 113
+    [status] => out for delivery
+    [trace] => #0 {main}
+)
+
+----------------------------------------
+[2025-11-05 22:01:41] Successfully completed stock deduction for Order #137
+----------------------------------------
+[2025-11-05 22:21:53] Successfully completed stock deduction for Order #139
+----------------------------------------
+[2025-11-05 22:33:47] Successfully completed stock deduction for Order #140
+----------------------------------------
+[2025-11-05 22:39:33] Successfully completed stock deduction for Order #141
+----------------------------------------
+[2025-11-05 23:09:29] Successfully completed stock deduction for Order #142
+----------------------------------------
+[2025-11-05 23:33:01] Successfully completed stock deduction for Order #143
+----------------------------------------
